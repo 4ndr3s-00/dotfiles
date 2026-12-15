@@ -1,0 +1,40 @@
+/* Firefox Safari Obsidian Compact (Red Edition) — 1366x768 */
+:root {
+  --toolbar-bgcolor: #0B0C0F !important;
+  --toolbar-color: #F5F5F7 !important;
+  --lwt-accent-color: #0B0C0F !important;
+  --tab-selected-bgcolor: #16181F !important;
+  --chrome-content-separator-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+#TabsToolbar {
+  min-height: 30px !important;
+  background-color: #0B0C0F !important;
+}
+
+.tabbrowser-tab {
+  min-height: 28px !important;
+  max-height: 28px !important;
+}
+
+.tab-background[selected="true"] {
+  background-color: #16181F !important;
+  border-top: 2px solid #FF3B30 !important;
+  border-radius: 6px 6px 0 0 !important;
+}
+
+#nav-bar {
+  background-color: #0E1015 !important;
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+}
+
+#urlbar-background {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 8px !important;
+}
+
+#urlbar[focused="true"] > #urlbar-background {
+  border-color: #FF3B30 !important;
+}

@@ -1,0 +1,46 @@
+# Starship — Cupertino Obsidian (Red Edition, Cero Emojis)
+add_newline = false
+
+format = """
+$directory$git_branch$git_status$cmd_duration
+$character"""
+
+[character]
+success_symbol = "[❯](bold #FF3B30) "
+error_symbol = "[❯](bold #FF453A) "
+
+[directory]
+home_symbol = "~"
+read_only = " [RO]"
+style = "bold #F5F5F7"
+truncation_length = 4
+truncation_symbol = "…/"
+format = "[$path]($style) "
+
+[git_branch]
+symbol = "󰘬 "
+style = "bold #FF3B30"
+truncation_length = 18
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "#A1A1AA"
+conflicted = "="
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕"
+untracked = "?"
+stashed = "*"
+modified = "!"
+staged = "+${count}"
+renamed = "»"
+deleted = "✘"
+format = "([$all_status$ahead_behind]($style) )"
+
+[cmd_duration]
+min_time = 500
+style = "#6E6E73"
+format = "[$duration]($style) "
+
+[package]
+disabled = true

@@ -1,0 +1,14 @@
+/* Cupertino Obsidian (Red Edition) — GTK4 */
+@define-color accent_bg_color #FF3B30;
+@define-color accent_fg_color #FFFFFF;
+@define-color accent_color #FF3B30;
+@define-color window_bg_color #0B0C0F;
+@define-color window_fg_color #F5F5F7;
+@define-color view_bg_color #0B0C0F;
+@define-color view_fg_color #F5F5F7;
+@define-color headerbar_bg_color #0E1015;
+@define-color headerbar_fg_color #F5F5F7;
+@define-color card_bg_color #13151B;
+@define-color card_fg_color #F5F5F7;
+@define-color popover_bg_color #13151B;
+@define-color popover_fg_color #F5F5F7;

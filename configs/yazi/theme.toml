@@ -1,0 +1,31 @@
+# Cupertino Obsidian (Red Edition) — yazi theme
+[mgr]
+cwd = { fg = "#FF3B30", bold = true }
+hovered = { fg = "#FFFFFF", bg = "#FF3B30", bold = true }
+preview_hovered = { underline = true }
+find_keyword = { fg = "#FF3B30", bold = true, italic = true }
+find_position = { fg = "#A1A1AA", bg = "reset", bold = true }
+marker_copied = { fg = "#30D158", bg = "#30D158" }
+marker_cut = { fg = "#FF3B30", bg = "#FF3B30" }
+marker_selected = { fg = "#F5F5F7", bg = "#F5F5F7" }
+tab_active = { fg = "#FFFFFF", bg = "#FF3B30", bold = true }
+tab_inactive = { fg = "#A1A1AA", bg = "#13151B" }
+border_symbol = "│"
+border_style = { fg = "#27272A" }
+
+[status]
+separator_open = ""
+separator_close = ""
+separator_style = { fg = "#13151B", bg = "#13151B" }
+mode_normal = { fg = "#0B0C0F", bg = "#F5F5F7", bold = true }
+mode_select = { fg = "#FFFFFF", bg = "#FF3B30", bold = true }
+mode_unset = { fg = "#0B0C0F", bg = "#A1A1AA", bold = true }
+progress_label = { fg = "#F5F5F7", bold = true }
+progress_normal = { fg = "#FF3B30", bg = "#1B1E26" }
+progress_error = { fg = "#FF453A", bg = "#1B1E26" }
+
+[input]
+border = { fg = "#FF3B30" }
+title = { fg = "#F5F5F7" }
+value = { fg = "#F5F5F7" }
+selected = { reversed = true }

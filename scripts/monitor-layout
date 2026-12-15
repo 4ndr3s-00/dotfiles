@@ -1,0 +1,205 @@
+#!/usr/bin/env bash
+
+# ==============================================================================
+# Monitor Layout Selector for Hyprland & Wayland
+# Minimalist, Clean UI with dedicated high-res monitor diagram icons
+# ==============================================================================
+
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$PATH:/usr/local/bin:/usr/bin"
+
+if ! command -v wlr-randr >/dev/null 2>&1; then
+    notify-send -u critical "Error de Pantallas" "wlr-randr no está instalado."
+    exit 1
+fi
+
+if ! command -v jq >/dev/null 2>&1; then
+    notify-send -u critical "Error de Pantallas" "jq no está instalado."
+    exit 1
+fi
+
+MONITORS_JSON=$(wlr-randr --json 2>/dev/null || true)
+if [ -z "$MONITORS_JSON" ]; then
+    notify-send -u critical "Error de Pantallas" "No se pudo consultar el estado de las pantallas."
+    exit 1
+fi
+
+# Detect internal (laptop) display: typically eDP-1, eDP-2, LVDS-1
+PRIMARY=$(echo "$MONITORS_JSON" | jq -r '.[] | select(.name | test("eDP|LVDS|Virtual")) | .name' | head -n 1)
+
+if [ -z "$PRIMARY" ] || [ "$PRIMARY" = "null" ]; then
+    PRIMARY=$(echo "$MONITORS_JSON" | jq -r '.[0].name // empty')
+fi
+
+# Detect secondary display: any monitor that is NOT PRIMARY
+SECONDARY=$(echo "$MONITORS_JSON" | jq -r --arg p "$PRIMARY" '.[] | select(.name != $p) | .name' | head -n 1)
+
+ROFI_THEME="$HOME/.config/rofi/config-Monitors.rasi"
+if [ ! -f "$ROFI_THEME" ]; then
+    ROFI_THEME="$HOME/.config/rofi/config.rasi"
+fi
+
+ICON_DIR="$HOME/.config/rofi/icons/monitors"
+
+# If no secondary monitor is connected
+if [ -z "$SECONDARY" ] || [ "$SECONDARY" = "null" ]; then
+    notify-send -i video-display "Pantallas" "Solo se detectó la pantalla principal: ${PRIMARY:-Laptop}"
+    ACTION=$(printf "%s\0icon\x1f%s/settings.png\n%s\0icon\x1f%s/laptop.png\n" \
+        "Configuración avanzada (nwg-displays)" "$ICON_DIR" \
+        "Restablecer pantalla principal" "$ICON_DIR" | \
+        rofi -dmenu -show-icons -i -theme "$ROFI_THEME" -p "Pantalla:")
+    case "$ACTION" in
+        *"avanzada"*)
+            if command -v nwg-displays >/dev/null 2>&1; then
+                nwg-displays &
+            fi
+            ;;
+        *"Restablecer"*)
+            if [ -n "$PRIMARY" ]; then
+                wlr-randr --output "$PRIMARY" --on --pos 0,0
+                notify-send -i video-display "Pantallas" "Pantalla principal restablecida."
+            fi
+            ;;
+    esac
+    exit 0
+fi
+
+# Fetch dimensions
+PRI_W=$(echo "$MONITORS_JSON" | jq -r --arg p "$PRIMARY" '.[] | select(.name == $p) | (.modes[] | select(.current == true)).width // (.modes[0].width) // 1366' | head -n 1)
+PRI_H=$(echo "$MONITORS_JSON" | jq -r --arg p "$PRIMARY" '.[] | select(.name == $p) | (.modes[] | select(.current == true)).height // (.modes[0].height) // 768' | head -n 1)
+
+SEC_W=$(echo "$MONITORS_JSON" | jq -r --arg s "$SECONDARY" '.[] | select(.name == $s) | (.modes[] | select(.current == true)).width // (.modes[0].width) // 1920' | head -n 1)
+SEC_H=$(echo "$MONITORS_JSON" | jq -r --arg s "$SECONDARY" '.[] | select(.name == $s) | (.modes[] | select(.current == true)).height // (.modes[0].height) // 1080' | head -n 1)
+
+# Function to stream menu entries directly with null-byte preserved icon paths
+print_menu_entries() {
+    local d="$ICON_DIR"
+    printf "%s\0icon\x1f%s/presentation.png\n" "Modo Presentación (Externa fija en Esc. 1)" "$d"
+    printf "%s\0icon\x1f%s/up.png\n" "Arriba (Encima de la laptop)" "$d"
+    printf "%s\0icon\x1f%s/right.png\n" "Derecha (Lado derecho)" "$d"
+    printf "%s\0icon\x1f%s/left.png\n" "Izquierda (Lado izquierdo)" "$d"
+    printf "%s\0icon\x1f%s/down.png\n" "Abajo (Debajo de la laptop)" "$d"
+    printf "%s\0icon\x1f%s/mirror.png\n" "Duplicar pantalla (Modo espejo)" "$d"
+    printf "%s\0icon\x1f%s/settings.png\n" "Configuración avanzada (nwg-displays)" "$d"
+}
+
+CHOICE=$(print_menu_entries | rofi -dmenu -show-icons -i -theme "$ROFI_THEME" -p "Pantallas:")
+
+if [ -z "$CHOICE" ]; then
+    exit 0
+fi
+
+save_monitors_config() {
+    local lua_content="$1"
+    local conf_content="$2"
+    mkdir -p "$HOME/.config/hypr"
+    echo -e "$lua_content" > "$HOME/.config/hypr/monitors.lua"
+    if [ -n "$conf_content" ]; then
+        echo -e "$conf_content" > "$HOME/.config/hypr/monitors.conf"
+    fi
+}
+
+cleanup_presentation() {
+    pkill -f "presentation-daemon" 2>/dev/null || true
+    pkill -x wl-mirror 2>/dev/null || true
+    hyprctl eval "hl.workspace_rule({ workspace = '1', monitor = '', default = false, persistent = false })" >/dev/null 2>&1 || true
+}
+
+reload_visuals() {
+    if command -v awww >/dev/null 2>&1; then
+        local wp=""
+        if [ -f "$HOME/.cache/current_wallpaper" ]; then
+            wp="$(cat "$HOME/.cache/current_wallpaper")"
+        elif [ -f "$HOME/.config/hypr/wallpapers/monochrome.jpg" ]; then
+            wp="$HOME/.config/hypr/wallpapers/monochrome.jpg"
+        fi
+        if [ -n "$wp" ] && [ -f "$wp" ]; then
+            awww img "$wp" >/dev/null 2>&1 &
+        fi
+    fi
+    pkill -SIGUSR2 waybar >/dev/null 2>&1 || true
+}
+
+case "$CHOICE" in
+    "Modo Presentación"*)
+        echo "Modo Presentación" > "$HOME/.config/hypr/layout.state"
+        cleanup_presentation
+        wlr-randr --output "$PRIMARY" --on --pos 0,0 --output "$SECONDARY" --on --pos "$PRI_W",0
+        hyprctl eval "hl.monitor({ output = '$PRIMARY', mode = 'preferred', position = '0x0', scale = 1.0, mirror = '' }); hl.monitor({ output = '$SECONDARY', mode = 'preferred', position = '${PRI_W}x0', scale = 1.0, mirror = '' }); hl.workspace_rule({ workspace = '1', monitor = '$PRIMARY', default = true, persistent = true }); hl.dispatch(hl.dsp.workspace.move({ monitor = '$PRIMARY', workspace = 1 })); hl.dispatch(hl.dsp.focus({ workspace = 1 }))" >/dev/null 2>&1 || true
+        save_monitors_config \
+"-- Layout: Modo Presentacion (Laptop transmite, Externa recibe)\nhl.monitor({\n    output = \"$PRIMARY\",\n    mode = \"preferred\",\n    position = \"0x0\",\n    scale = 1.0,\n    mirror = \"\"\n})\nhl.monitor({\n    output = \"$SECONDARY\",\n    mode = \"preferred\",\n    position = \"${PRI_W}x0\",\n    scale = 1.0,\n    mirror = \"\"\n})\nhl.workspace_rule({\n    workspace = \"1\",\n    monitor = \"$PRIMARY\",\n    default = true,\n    persistent = true\n})" \
+"# Layout: Modo Presentacion\nmonitor=$PRIMARY,preferred,0x0,1\nmonitor=$SECONDARY,preferred,${PRI_W}x0,1\nworkspace=1,monitor:$PRIMARY,default:true,persistent:true"
+        if [ -x "$HOME/.local/bin/presentation-daemon" ]; then
+            nohup "$HOME/.local/bin/presentation-daemon" --primary "$PRIMARY" --secondary "$SECONDARY" >/dev/null 2>&1 &
+        fi
+        notify-send -i "$ICON_DIR/presentation.png" "Modo Presentación" "La laptop transmite a la pantalla externa.\nEn Esc. 1 transmite en vivo. Si cambias de escritorio, la externa se queda fija en el 1."
+        ;;
+
+    "Arriba"*)
+        echo "Arriba" > "$HOME/.config/hypr/layout.state"
+        cleanup_presentation
+        LAPTOP_X=$(( (SEC_W - PRI_W) / 2 ))
+        if [ "$LAPTOP_X" -lt 0 ]; then LAPTOP_X=0; fi
+        wlr-randr --output "$SECONDARY" --on --pos 0,0 --output "$PRIMARY" --on --pos "$LAPTOP_X","$SEC_H"
+        hyprctl eval "hl.monitor({ output = '$SECONDARY', mode = 'preferred', position = '0x0', scale = 1.0, mirror = '' }); hl.monitor({ output = '$PRIMARY', mode = 'preferred', position = '${LAPTOP_X}x${SEC_H}', scale = 1.0, mirror = '' })" >/dev/null 2>&1 || true
+        save_monitors_config \
+"-- Layout: Secundario Arriba\nhl.monitor({\n    output = \"$SECONDARY\",\n    mode = \"preferred\",\n    position = \"0x0\",\n    scale = 1.0,\n    mirror = \"\"\n})\nhl.monitor({\n    output = \"$PRIMARY\",\n    mode = \"preferred\",\n    position = \"${LAPTOP_X}x${SEC_H}\",\n    scale = 1.0,\n    mirror = \"\"\n})" \
+"# Layout: Secundario Arriba\nmonitor=$SECONDARY,preferred,0x0,1\nmonitor=$PRIMARY,preferred,${LAPTOP_X}x${SEC_H},1"
+        notify-send -i video-display "Pantallas" "Monitor secundario ($SECONDARY) colocado ARRIBA de la laptop"
+        ;;
+
+    "Derecha"*)
+        echo "Derecha" > "$HOME/.config/hypr/layout.state"
+        cleanup_presentation
+        wlr-randr --output "$PRIMARY" --on --pos 0,0 --output "$SECONDARY" --on --pos "$PRI_W",0
+        hyprctl eval "hl.monitor({ output = '$PRIMARY', mode = 'preferred', position = '0x0', scale = 1.0, mirror = '' }); hl.monitor({ output = '$SECONDARY', mode = 'preferred', position = '${PRI_W}x0', scale = 1.0, mirror = '' })" >/dev/null 2>&1 || true
+        save_monitors_config \
+"-- Layout: Secundario Derecha\nhl.monitor({\n    output = \"$PRIMARY\",\n    mode = \"preferred\",\n    position = \"0x0\",\n    scale = 1.0,\n    mirror = \"\"\n})\nhl.monitor({\n    output = \"$SECONDARY\",\n    mode = \"preferred\",\n    position = \"${PRI_W}x0\",\n    scale = 1.0,\n    mirror = \"\"\n})" \
+"# Layout: Secundario Derecha\nmonitor=$PRIMARY,preferred,0x0,1\nmonitor=$SECONDARY,preferred,${PRI_W}x0,1"
+        notify-send -i video-display "Pantallas" "Monitor secundario ($SECONDARY) colocado a la DERECHA"
+        ;;
+
+    "Izquierda"*)
+        echo "Izquierda" > "$HOME/.config/hypr/layout.state"
+        cleanup_presentation
+        wlr-randr --output "$SECONDARY" --on --pos 0,0 --output "$PRIMARY" --on --pos "$SEC_W",0
+        hyprctl eval "hl.monitor({ output = '$SECONDARY', mode = 'preferred', position = '0x0', scale = 1.0, mirror = '' }); hl.monitor({ output = '$PRIMARY', mode = 'preferred', position = '${SEC_W}x0', scale = 1.0, mirror = '' })" >/dev/null 2>&1 || true
+        save_monitors_config \
+"-- Layout: Secundario Izquierda\nhl.monitor({\n    output = \"$SECONDARY\",\n    mode = \"preferred\",\n    position = \"0x0\",\n    scale = 1.0,\n    mirror = \"\"\n})\nhl.monitor({\n    output = \"$PRIMARY\",\n    mode = \"preferred\",\n    position = \"${SEC_W}x0\",\n    scale = 1.0,\n    mirror = \"\"\n})" \
+"# Layout: Secundario Izquierda\nmonitor=$SECONDARY,preferred,0x0,1\nmonitor=$PRIMARY,preferred,${SEC_W}x0,1"
+        notify-send -i video-display "Pantallas" "Monitor secundario ($SECONDARY) colocado a la IZQUIERDA"
+        ;;
+
+    "Abajo"*)
+        echo "Abajo" > "$HOME/.config/hypr/layout.state"
+        cleanup_presentation
+        wlr-randr --output "$PRIMARY" --on --pos 0,0 --output "$SECONDARY" --on --pos 0,"$PRI_H"
+        hyprctl eval "hl.monitor({ output = '$PRIMARY', mode = 'preferred', position = '0x0', scale = 1.0, mirror = '' }); hl.monitor({ output = '$SECONDARY', mode = 'preferred', position = '0x${PRI_H}', scale = 1.0, mirror = '' })" >/dev/null 2>&1 || true
+        save_monitors_config \
+"-- Layout: Secundario Abajo\nhl.monitor({\n    output = \"$PRIMARY\",\n    mode = \"preferred\",\n    position = \"0x0\",\n    scale = 1.0,\n    mirror = \"\"\n})\nhl.monitor({\n    output = \"$SECONDARY\",\n    mode = \"preferred\",\n    position = \"0x${PRI_H}\",\n    scale = 1.0,\n    mirror = \"\"\n})" \
+"# Layout: Secundario Abajo\nmonitor=$PRIMARY,preferred,0x0,1\nmonitor=$SECONDARY,preferred,0x${PRI_H},1"
+        notify-send -i video-display "Pantallas" "Monitor secundario ($SECONDARY) colocado ABAJO"
+        ;;
+
+    "Duplicar"*)
+        echo "Duplicar" > "$HOME/.config/hypr/layout.state"
+        cleanup_presentation
+        wlr-randr --output "$PRIMARY" --on --pos 0,0 --output "$SECONDARY" --on --pos 0,0
+        hyprctl eval "hl.monitor({ output = '$PRIMARY', mode = 'preferred', position = '0x0', scale = 1.0 }); hl.monitor({ output = '$SECONDARY', mode = 'preferred', position = '0x0', scale = 1.0, mirror = '$PRIMARY' })" >/dev/null 2>&1 || true
+        save_monitors_config \
+"-- Layout: Duplicar (Espejo)\nhl.monitor({\n    output = \"$PRIMARY\",\n    mode = \"preferred\",\n    position = \"0x0\",\n    scale = 1.0\n})\nhl.monitor({\n    output = \"$SECONDARY\",\n    mode = \"preferred\",\n    position = \"0x0\",\n    scale = 1.0,\n    mirror = \"$PRIMARY\"\n})" \
+"# Layout: Duplicar (Espejo)\nmonitor=$PRIMARY,preferred,0x0,1\nmonitor=$SECONDARY,preferred,0x0,1,mirror,$PRIMARY"
+        notify-send -i video-display "Pantallas" "Modo Duplicado (Espejo) activado"
+        ;;
+
+    *"avanzada"*)
+        if command -v nwg-displays >/dev/null 2>&1; then
+            nwg-displays &
+        else
+            notify-send -u critical "Error" "nwg-displays no está instalado."
+        fi
+        ;;
+esac
+
+reload_visuals

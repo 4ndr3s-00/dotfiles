@@ -1,0 +1,42 @@
+/**
+ * @name Cupertino Obsidian (Transparent)
+ * @description Apple-inspired Monochrome Obsidian Frosted Glass theme for Vesktop/Vencord
+ * @author Andres
+ * @version 1.0.0
+ */
+
+:root {
+    --background-primary: rgba(11, 12, 15, 0.42) !important;
+    --background-secondary: rgba(14, 15, 20, 0.50) !important;
+    --background-secondary-alt: rgba(18, 20, 26, 0.58) !important;
+    --background-tertiary: rgba(8, 9, 12, 0.58) !important;
+    --background-floating: rgba(14, 15, 20, 0.86) !important;
+    --channeltextarea-background: rgba(255, 255, 255, 0.06) !important;
+    --bg-overlay-2: rgba(11, 12, 15, 0.42) !important;
+    --bg-overlay-3: rgba(14, 15, 20, 0.50) !important;
+    --home-background: transparent !important;
+
+    --text-normal: #F5F5F7 !important;
+    --text-muted: #A1A1AA !important;
+    --header-primary: #FFFFFF !important;
+    --header-secondary: #A1A1AA !important;
+
+    --brand-experiment: #FF3B30 !important;
+    --brand-experiment-560: #FF3B30 !important;
+    --mention-background: rgba(255, 59, 48, 0.14) !important;
+    --mention-foreground: #FF3B30 !important;
+}
+
+body,
+#app-mount,
+.app_a01fb1,
+.bg_d4b6c5 {
+    background: transparent !important;
+}
+
+.chat_a7d72e,
+.container_ee69e0,
+.wrapper_fea3ef,
+.scroller_c47fa9 {
+    background: transparent !important;
+}

@@ -1,0 +1,20 @@
+{
+  "name": "cupertino-obsidian-theme",
+  "displayName": "Cupertino Obsidian (Red Edition)",
+  "description": "Apple-inspired Obsidian Monochrome Dark Glass theme with Crimson Red (#FF3B30) accents",
+  "version": "1.0.0",
+  "publisher": "4ndr3s-00",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": ["Themes"],
+  "contributes": {
+    "themes": [
+      {
+        "label": "Cupertino Obsidian (Red)",
+        "uiTheme": "vs-dark",
+        "path": "./themes/cupertino-obsidian-color-theme.json"
+      }
+    ]
+  }
+}

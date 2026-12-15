@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Cupertino Obsidian — Zero-extra-RAM Volume & Brightness OSD via Mako
+
+case "$1" in
+  vol-up)
+    wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
+    VOL=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{printf "%d", $2*100}')
+    notify-send -a "osd" -t 1400 -h int:value:"$VOL" -h string:x-canonical-private-synchronous:osd-vol "Volumen" "${VOL}%"
+    ;;
+  vol-down)
+    wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+    VOL=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{printf "%d", $2*100}')
+    notify-send -a "osd" -t 1400 -h int:value:"$VOL" -h string:x-canonical-private-synchronous:osd-vol "Volumen" "${VOL}%"
+    ;;
+  vol-mute)
+    wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+    INFO=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
+    if echo "$INFO" | grep -q "MUTED"; then
+      notify-send -a "osd" -t 1400 -h int:value:0 -h string:x-canonical-private-synchronous:osd-vol "Volumen" "Silenciado"
+    else
+      VOL=$(echo "$INFO" | awk '{printf "%d", $2*100}')
+      notify-send -a "osd" -t 1400 -h int:value:"$VOL" -h string:x-canonical-private-synchronous:osd-vol "Volumen" "${VOL}%"
+    fi
+    ;;
+  bri-up)
+    brightnessctl set 5%+ >/dev/null
+    BRI=$(brightnessctl -m | cut -d, -f4 | tr -d '%')
+    notify-send -a "osd" -t 1400 -h int:value:"$BRI" -h string:x-canonical-private-synchronous:osd-bri "Brillo" "${BRI}%"
+    ;;
+  bri-down)
+    brightnessctl set 5%- >/dev/null
+    BRI=$(brightnessctl -m | cut -d, -f4 | tr -d '%')
+    notify-send -a "osd" -t 1400 -h int:value:"$BRI" -h string:x-canonical-private-synchronous:osd-bri "Brillo" "${BRI}%"
+    ;;
+esac

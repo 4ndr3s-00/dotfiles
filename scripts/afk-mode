@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# AFK Mode toggle script for Waybar / Control Center and Hyprland
+# Keeps the PC awake (prevents suspension, sleep, and idle lock)
+
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}/afk-mode"
+PID_FILE="$RUNTIME_DIR/inhibit.pid"
+HYPRIDLE_STATE="$RUNTIME_DIR/hypridle.was_running"
+
+mkdir -p "$RUNTIME_DIR"
+
+is_active() {
+    if [[ -f "$PID_FILE" ]]; then
+        local pid
+        pid=$(cat "$PID_FILE" 2>/dev/null)
+        if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+            return 0
+        fi
+    fi
+    # Secondary check in systemd-inhibit
+    if systemd-inhibit --list 2>/dev/null | grep -q "AFK Mode Active"; then
+        return 0
+    fi
+    return 1
+}
+
+enable_afk() {
+    if is_active; then
+        echo "AFK Mode already enabled"
+        return 0
+    fi
+
+    # Record if hypridle was active, then terminate it to prevent lock/sleep/dpms timeouts
+    if pgrep -x hypridle >/dev/null 2>&1; then
+        touch "$HYPRIDLE_STATE"
+        pkill -x hypridle >/dev/null 2>&1 || true
+    fi
+
+    # Inhibit systemd idle and sleep via setsid so it runs detached from any shell
+    setsid systemd-inhibit --what=idle:sleep --who="AFK Mode" --why="AFK Mode Active" sleep infinity </dev/null >/dev/null 2>&1 &
+    local inhibit_pid=$!
+    echo "$inhibit_pid" > "$PID_FILE"
+
+    # Send visual notification
+    notify-send -a "AFK Mode" \
+        -u normal \
+        -i weather-clear-night \
+        "󰊴 AFK Mode Activado" \
+        "El equipo permanecerá encendido sin suspenderse ni bloquearse."
+
+    echo "AFK Mode enabled (PID: $inhibit_pid)"
+}
+
+disable_afk() {
+    # Kill the inhibitor process
+    if [[ -f "$PID_FILE" ]]; then
+        local pid
+        pid=$(cat "$PID_FILE" 2>/dev/null)
+        if [[ -n "$pid" ]]; then
+            kill "$pid" 2>/dev/null || true
+        fi
+        rm -f "$PID_FILE"
+    fi
+
+    # Kill any lingering inhibitor matching our description
+    local pids
+    pids=$(pgrep -f "Minecraft AFK Farming" 2>/dev/null || true)
+    if [[ -n "$pids" ]]; then
+        echo "$pids" | xargs -r kill 2>/dev/null || true
+    fi
+
+    # Restore hypridle
+    if [[ -f "$HYPRIDLE_STATE" ]] || ! pgrep -x hypridle >/dev/null 2>&1; then
+        setsid hypridle </dev/null >/dev/null 2>&1 &
+        rm -f "$HYPRIDLE_STATE"
+    fi
+
+    # Send visual notification
+    notify-send -a "AFK Mode" \
+        -u normal \
+        -i preferences-system-time \
+        "󰒲 AFK Mode Desactivado" \
+        "Suspensión y bloqueo automáticos restablecidos normalmente."
+
+    echo "AFK Mode disabled"
+}
+
+status_afk() {
+    if is_active; then
+        echo "true"
+    else
+        echo "false"
+    fi
+    return 0
+}
+
+toggle_afk() {
+    if [[ -n "$SWAYNC_TOGGLE_STATE" ]]; then
+        if [[ "$SWAYNC_TOGGLE_STATE" == "true" ]]; then
+            enable_afk
+        else
+            disable_afk
+        fi
+    else
+        if is_active; then
+            disable_afk
+        else
+            enable_afk
+        fi
+    fi
+}
+
+case "${1:-toggle}" in
+    on|enable|start)
+        enable_afk
+        ;;
+    off|disable|stop)
+        disable_afk
+        ;;
+    status)
+        status_afk
+        ;;
+    toggle)
+        toggle_afk
+        ;;
+    *)
+        echo "Uso: $0 {on|off|status|toggle}"
+        exit 1
+        ;;
+esac

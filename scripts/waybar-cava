@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+import os
+import subprocess
+import sys
+import time
+
+BARS = " ▁▂▃▄▅▆▇"
+CONF = os.path.expanduser("~/.config/waybar/cava.conf")
+
+proc = subprocess.Popen(
+    ["cava", "-p", CONF],
+    stdout=subprocess.PIPE,
+    stderr=subprocess.DEVNULL,
+    text=True,
+    bufsize=1,
+)
+
+last_sound = 0.0
+hidden = True
+
+for line in proc.stdout:
+    vals = [int(x) for x in line.strip().rstrip(";").split(";") if x.isdigit()]
+    if not vals:
+        continue
+    now = time.monotonic()
+    if any(v > 0 for v in vals):
+        last_sound = now
+        hidden = False
+        sys.stdout.write("".join(BARS[min(7, max(0, v))] for v in vals) + "\n")
+        sys.stdout.flush()
+    elif not hidden and (now - last_sound) > 1.5:
+        hidden = True
+        sys.stdout.write("\n")
+        sys.stdout.flush()

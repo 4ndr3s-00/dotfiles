@@ -1,0 +1,99 @@
+/* Cupertino Obsidian (Red Edition) — GTK3 & Thunar */
+
+@define-color dark_bg #0B0C0F;
+@define-color dark_card #13151B;
+@define-color dark_card_hover rgba(255, 255, 255, 0.08);
+@define-color dark_border rgba(255, 255, 255, 0.10);
+@define-color text_main #F5F5F7;
+@define-color text_dim #A1A1AA;
+@define-color accent_color #FF3B30;
+
+window.thunar {
+    background-color: @dark_bg;
+    color: @text_main;
+}
+
+.thunar toolbar,
+.thunar headerbar {
+    background-color: @dark_bg;
+    border-bottom: 1px solid @dark_border;
+    box-shadow: none;
+    padding: 4px 6px;
+}
+
+.thunar .path-bar button {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 3px 8px;
+    margin: 1px 2px;
+    color: @text_main;
+    transition: all 0.18s ease;
+}
+
+.thunar .path-bar button:hover {
+    background-color: @dark_card_hover;
+    border-color: @dark_border;
+}
+
+.thunar .path-bar button:checked {
+    background-color: rgba(255, 59, 48, 0.20);
+    border-color: rgba(255, 59, 48, 0.55);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.thunar placessidebar,
+.thunar placessidebar list,
+.thunar .sidebar {
+    background-color: @dark_card;
+    color: @text_dim;
+    border-right: 1px solid @dark_border;
+}
+
+.thunar placessidebar row {
+    border-radius: 8px;
+    margin: 2px 6px;
+    padding: 5px 8px;
+    transition: all 0.15s ease;
+}
+
+.thunar placessidebar row:hover {
+    background-color: @dark_card_hover;
+    color: @text_main;
+}
+
+.thunar placessidebar row:selected {
+    background-color: rgba(255, 59, 48, 0.20);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.thunar .standard-view,
+.thunar .view {
+    background-color: @dark_bg;
+    color: @text_main;
+}
+
+.thunar .view:selected {
+    background-color: rgba(255, 59, 48, 0.22);
+    border-radius: 8px;
+    color: #FFFFFF;
+}
+
+scrollbar {
+    background-color: transparent;
+}
+
+scrollbar slider {
+    background-color: rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    min-width: 6px;
+    min-height: 6px;
+    border: none;
+    margin: 2px;
+}
+
+scrollbar slider:hover {
+    background-color: rgba(255, 59, 48, 0.55);
+}
