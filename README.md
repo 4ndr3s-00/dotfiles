@@ -1,76 +1,167 @@
-# Cupertino Obsidian (Red Edition) — Rama `ultra-low` (<= 4 GB RAM)
+<div align="center">
 
-Edición diseñada específicamente para **PCs de ultrabajo rendimiento con 2–4 GB de RAM** que quieren conservar intacta la identidad visual **Cupertino Obsidian (Red Edition)** (`#0B0C0F`, `#13151B`, bordes especulares `1 px`, esquinas redondeadas, `Inter` + `JetBrainsMono Nerd Font`, acento `#FF3B30`) reduciendo al máximo la memoria RAM del sistema y la VRAM compartida de la GPU integrada.
+<img src="./assets/banner.svg" alt="Cupertino Obsidian — Ultra-Low RAM Edition" width="100%" />
+
+<br />
+<br />
+
+<!-- Language Switcher -->
+<a href="./README.md">
+  <img src="https://img.shields.io/badge/Language-English-FF3B30?style=for-the-badge&labelColor=13151B" alt="English" />
+</a>
+<a href="./README.es.md">
+  <img src="https://img.shields.io/badge/Idioma-Espa%C3%B1ol-272930?style=for-the-badge&labelColor=0B0C0F" alt="Español" />
+</a>
+
+<br />
+<br />
+
+<img src="https://img.shields.io/badge/Branch-ultra--low-FF3B30?style=flat-square&labelColor=13151B" alt="Branch ultra-low" />
+<img src="https://img.shields.io/badge/Target-%3C%3D_4_GB_RAM-FF3B30?style=flat-square&labelColor=13151B" alt="Target <= 4 GB RAM" />
+<img src="https://img.shields.io/badge/Stack_RAM-~25--40_MB-30D158?style=flat-square&labelColor=13151B" alt="Stack RAM ~25-40 MB" />
+<img src="https://img.shields.io/badge/Bar--Off_Mode-~12--18_MB-F5F5F7?style=flat-square&labelColor=13151B" alt="Bar-Off Mode ~12-18 MB" />
+<img src="https://img.shields.io/badge/AUR_Required-Zero-A1A1AA?style=flat-square&labelColor=13151B" alt="Zero AUR Required" />
+
+<br />
+<br />
+
+**Cupertino Obsidian (`ultra-low` branch) — Engineered for `2–4 GB RAM` PCs without sacrificing aesthetics.**<br />
+Zero blur/shadows/animations (saving ~80–150 MB of shared iGPU RAM), solid obsidian surfaces, `fuzzel`,<br />
+native Fish prompt, `0 MB` toggleable bar + instant Mako HUD, and a complete ZRAM + `earlyoom` survival kit.
+
+<br />
+
+[Editions](#editions-comparison) &nbsp;&middot;&nbsp;
+[RAM Engineering](#how-it-keeps-the-style-under-4-gb-ram) &nbsp;&middot;&nbsp;
+[Palette](#design-system) &nbsp;&middot;&nbsp;
+[Installation](#quick-installation) &nbsp;&middot;&nbsp;
+[Keybindings](#keybindings)
+
+</div>
 
 ---
 
-## Ramas disponibles en este repositorio
+## Editions Comparison
 
-| Rama | Perfil objetivo | Consumo estimado (escritorio) | Enfoque |
+<div align="center">
+  <img src="./assets/editions-comparison.svg" alt="RAM Footprint Comparison Across Branches" width="100%" />
+</div>
+
+<br />
+
+| Branch | Target Hardware | Desktop Stack RAM | Quick Switch |
 | :--- | :--- | :--- | :--- |
-| [`main`](../../tree/main) | PCs modernos (>= 8 GB RAM) | ~100–120 MB | Experiencia completa: blur 2 pasadas, sombras, Control Center GTK4, `desktop-cava`, `awww` |
-| [`minimal`](../../tree/minimal) | Bajo rendimiento / Minimalismo extremo (4–8 GB RAM) | ~50–65 MB | 0 ruido visual, sin sombras ni Python/GTK4, `swaybg`, Waybar esencial, menús Rofi `0 MB` en reposo |
-| **`ultra-low`** *(esta rama)* | **Ultrabajo rendimiento (<= 4 GB RAM)** | **~25–40 MB** *(o **~12–18 MB** sin barra)* | **0 blur / 0 sombras / 0 animaciones** (ahorra ~80–150 MB en iGPU), `fuzzel`, Fish nativo, modo barra `0 MB` + HUD, kit ZRAM + `earlyoom` |
+| **[`main`](../../tree/main)** | Modern PCs (`>= 8 GB RAM`) | ~100–120 MB | `git clone https://github.com/4ndr3s-00/dotfiles.git` |
+| **[`minimal`](../../tree/minimal)** | Low-spec (`4–8 GB`) & Extreme Minimalism | ~50–65 MB | `git clone -b minimal https://github.com/4ndr3s-00/dotfiles.git` |
+| **`ultra-low`** *(current)* | **Ultra-Low-End PCs (`<= 4 GB RAM`)** | **~25–40 MB** *(~12–18 MB bar-off)* | `git clone -b ultra-low https://github.com/4ndr3s-00/dotfiles.git` |
 
 ---
 
-## Cómo mantiene el estilo consumiendo mínima RAM
+## How It Keeps the Style Under `<= 4 GB RAM`
 
-1. **Ahorro masivo de RAM compartida en iGPU (~80–150 MB):**
-   - En laptops de <= 4 GB, la GPU integrada comparte la memoria RAM principal. Desactivar `blur`, `shadow` y `animations` en `hyprland.lua` elimina buffers offscreen (FBOs) por ventana y capa.
-   - El estilo Cupertino Obsidian se mantiene intacto mediante **superficies de grafito sólido** (`#0B0C0F` / `#0E0F14` / `#13151B`), **bordes especulares de `1 px`** (`#272930`), **esquinas redondeadas (`8 px`)** y **acento carmesí `#FF3B30`** en foco activo.
-   - `misc.vfr = true`, `misc.disable_autoreload = true` y `render.direct_scanout = 1` reducen ciclos de CPU y copias de compositor en pantalla completa.
-2. **Launcher y menús en C puro (`fuzzel` en lugar de Rofi/GTK):**
-   - `fuzzel` (repos oficiales de Arch) usa **~5 MB al abrirse y 0 MB en reposo**, con estética idéntica (`#0E0F14`, bordes `#272930`, selección `#281416`, acento `#FF3B30`).
-   - Todos los menús (`quick-menu`, `wifi-menu`, `power-menu`, `wallpaper-selector`, `monitor-layout`) corren con `fuzzel --dmenu` (cero Python, cero GTK4, cero procesos residentes).
-3. **Barra bajo demanda (`Super + Shift + B`) + HUD instantáneo (`Super + I`):**
-   - Waybar ultra-ligera (`22 px`, sólido, sin transiciones CSS, con indicador de RAM en vivo que cambia a `#FF3B30` si supera 85%).
-   - Cuando necesites liberar ~35–45 MB extra para el navegador o compilar, pulsa **`Super + Shift + B`** para cerrar Waybar por completo (**0 MB**) y consulta hora, RAM, volumen, batería y Wi-Fi en cualquier momento con **`Super + I`** mediante un HUD instantáneo en `mako`.
-4. **Prompt nativo de Fish (0 KB extra) y `foot` sólido:**
-   - Elimina `starship` y `fastfetch` automático: incluye `fish_prompt.fish` nativo con la misma paleta (`#F5F5F7` + `#FF3B30` `❯`), sin lanzar binarios externos en cada comando.
-   - `foot --server` con `alpha = 1.0`, sin parpadeo y scrollback de `1000` líneas.
-5. **Fondo de pantalla `0 MB` opcional:**
-   - Por defecto usa el lienzo sólido nativo de Hyprland (`#0B0C0F` = **0 MB** de daemon), y si eliges una imagen en `wallpaper-selector`, usa `swaybg` (~3 MB).
-6. **Kit de Supervivencia para <= 4 GB RAM (`--system-ram`):**
-   - **`zram-generator`** (`zstd`, `zram-size = ram`): convierte 4 GB físicos en ~6–7 GB útiles comprimidos en memoria.
-   - **`sysctl` óptimo para ZRAM** (`vm.swappiness = 180`, `vm.page-cluster = 0`, `vm.watermark_boost_factor = 0`).
-   - **`journald` en RAM limitado a `8 MB`**.
-   - **`earlyoom`** configurado para evitar congelamientos totales si una pestaña del navegador se desborda (protegiendo `Hyprland`, `foot` y `fish`).
-   - **Firefox `user.js` extremo** (`--firefox`): 1 proceso de contenido, descarga de pestañas inactivas a los 60 s y caché en RAM acotada a 32 MB.
+1. **Massive Shared iGPU RAM Savings (~80–150 MB):**
+   - On `<= 4 GB` laptops, integrated GPUs share system RAM. Disabling `blur`, `shadow`, and `animations` removes expensive per-window offscreen framebuffers (FBOs).
+   - The Cupertino Obsidian aesthetic stays unmistakable through **solid dark graphite surfaces** (`#0B0C0F` / `#0E0F14` / `#13151B`), **1px specular borders** (`#272930`), **8px rounded corners**, and **#FF3B30 crimson active borders**.
+   - `misc.vfr = true`, `misc.disable_autoreload = true`, and `render.direct_scanout = 1` minimize CPU/GPU wakeups and compositor copies.
+2. **Pure C Wayland Launcher & Menus (`fuzzel`):**
+   - Replaces Rofi and all Python/GTK4 apps with **`fuzzel`** (~5 MB open, **0 MB at rest**) for app launching, `quick-menu`, `wifi-menu`, `power-menu`, `wallpaper-selector`, and `monitor-layout`.
+3. **`0 MB` Bar Mode (`Super + Shift + B`) + Instant HUD (`Super + I`):**
+   - Ultra-slim `22px` Waybar with zero CSS transitions and a live RAM % indicator (turns `#FF3B30` above 85%).
+   - Press **`Super + Shift + B`** whenever you open a browser or compiler to kill Waybar completely (**frees ~35–45 MB instantly**), and hit **`Super + I`** anytime for a sleek Mako HUD pill showing time, RAM, volume, battery, and Wi-Fi.
+4. **Zero-Overhead Native Fish Prompt & Solid Foot:**
+   - Replaces Starship with a **native `fish_prompt.fish`** (0 KB extra process overhead) using the exact `#F5F5F7` + `#FF3B30 ❯` palette.
+   - `foot --server` runs solid (`alpha = 1.0`), no cursor blink, `1000`-line scrollback.
+5. **0 MB Wallpaper Default:**
+   - Uses Hyprland's native `background_color = 0x0B0C0F` (**0 MB daemon**) by default, with optional `swaybg` (~3 MB) if you choose an image.
+6. **`<= 4 GB RAM` System Survival Kit (`--system-ram` + `--firefox`):**
+   - **`zram-generator`** (`zstd`, `zram-size = ram`) effectively expands 4 GB RAM to ~6–7 GB usable memory.
+   - **Optimal ZRAM `sysctl`** (`vm.swappiness = 180`, `vm.page-cluster = 0`, `vm.watermark_boost_factor = 0`).
+   - **`journald` RAM capped at `8 MB`**.
+   - **`earlyoom`** configured to prevent hard freezes from runaway browser tabs while protecting `Hyprland`, `foot`, and `fish`.
+   - **Extreme Firefox `user.js`**: 1 content process, 60-second inactive tab unloading, and 32 MB RAM cache cap.
 
 ---
 
-## Instalación rápida (cero paquetes AUR obligatorios)
+## Design System
+
+<div align="center">
+  <img src="./assets/palette.svg" alt="Cupertino Obsidian Color Palette" width="100%" />
+</div>
+
+---
+
+## Quick Installation (Zero AUR Packages Required)
+
+> [!IMPORTANT]
+> Existing configs are automatically backed up to `~/.config/backups_cupertino_ultralow_<timestamp>`.
 
 ```bash
 git clone -b ultra-low https://github.com/4ndr3s-00/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 
-# Recomendado para <= 4 GB RAM: paquetes oficiales + configuraciones + ZRAM/earlyoom + Firefox ultra-low
+# Recommended for <= 4 GB RAM: official Arch packages + configs + ZRAM/earlyoom + ultra-low Firefox
 ./install.sh --packages --system-ram --firefox
 
-# O solo desplegar las configuraciones (con respaldo automático en ~/.config/)
+# Or deploy configs only
 ./install.sh
 ```
 
-> Si usas Fish shell, también puedes ejecutar `./install.fish` con las mismas banderas.
+> [!TIP]
+> Fish shell users can run `./install.fish` with the exact same flags.
 
 ---
 
-## Atajos principales (`Super`)
+## Keybindings
 
-| Atajo | Acción |
-| :--- | :--- |
-| `Super + T` | Terminal (`footclient`) |
-| `Super + D` | Lanzador de apps (`fuzzel`) |
-| `Super + Shift + B` | **Ocultar / mostrar Waybar** (libera ~35–45 MB al instante) |
-| `Super + I` | **HUD rápido en Mako** (hora, RAM, volumen, batería, Wi-Fi — 0 MB residentes) |
-| `Super + N` / `Super + M` | Menú de control rápido (`quick-menu` en Fuzzel) |
-| `Super + Shift + W` | Selector de Wi-Fi (`wifi-menu` en Fuzzel) |
-| `Super + Shift + M` | Selector de pantallas (`monitor-layout` en Fuzzel) |
-| `Super + Escape` | Menú de energía (`power-menu` en Fuzzel) |
-| `Super + L` | Bloquear pantalla (`hyprlock` 0-blur) |
-| `Super + Shift + R` | Recargar `hyprland.lua` manualmente (`autoreload` desactivado) |
-| `Super + E` / `Super + Y` | Gestor de archivos en terminal (`yazi`) |
-| `Super + B` | Navegador (`firefox`) |
-| `Super + C` / `F` / `V` / `W` | Cerrar / Fullscreen / Flotante / Pin |
+<table>
+  <tr>
+    <th align="left">Shortcut</th>
+    <th align="left">Action</th>
+    <th align="left">Shortcut</th>
+    <th align="left">Action</th>
+  </tr>
+  <tr>
+    <td><code>Super + T</code></td>
+    <td>Terminal (<code>footclient</code>)</td>
+    <td><code>Super + Shift + B</code></td>
+    <td><b>Toggle Waybar On/Off</b> (<code>0 MB</code> mode)</td>
+  </tr>
+  <tr>
+    <td><code>Super + D</code></td>
+    <td>App Launcher (<code>fuzzel</code>)</td>
+    <td><code>Super + I</code></td>
+    <td><b>Instant System HUD</b> (Clock, RAM, Bat, Wi-Fi)</td>
+  </tr>
+  <tr>
+    <td><code>Super + N</code> / <code>M</code></td>
+    <td>Quick Menu (<code>fuzzel</code>)</td>
+    <td><code>Super + Shift + W</code></td>
+    <td>Wi-Fi Selector (<code>fuzzel</code>)</td>
+  </tr>
+  <tr>
+    <td><code>Super + E</code> / <code>Y</code></td>
+    <td>File Manager (<code>yazi</code>)</td>
+    <td><code>Super + Shift + M</code></td>
+    <td>Display Layout Selector</td>
+  </tr>
+  <tr>
+    <td><code>Super + L</code></td>
+    <td>Lock Screen (<code>hyprlock</code> 0-blur)</td>
+    <td><code>Super + Escape</code></td>
+    <td>Power Menu (<code>fuzzel</code>)</td>
+  </tr>
+  <tr>
+    <td><code>Super + Shift + R</code></td>
+    <td>Reload Hyprland (<code>autoreload</code> off)</td>
+    <td><code>Super + C</code> / <code>F</code> / <code>V</code> / <code>W</code></td>
+    <td>Close / Fullscreen / Float / Pin</td>
+  </tr>
+</table>
+
+---
+
+<div align="center">
+
+**MIT / Free to share, adapt, and customize.** &middot; Crafted by [@4ndr3s-00](https://github.com/4ndr3s-00)
+
+</div>
