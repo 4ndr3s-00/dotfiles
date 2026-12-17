@@ -1,13 +1,20 @@
-// Firefox Cupertino Obsidian: Minimal Edition — Low-RAM & VA-API Tuning
+// Firefox Cupertino Obsidian: Ultra-Low RAM Edition (<= 4 GB RAM)
 user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
 user_pref("browser.tabs.unloadOnLowMemory", true);
-user_pref("browser.tabs.min_inactive_duration_before_unload", 180000);
-user_pref("browser.sessionhistory.max_total_viewers", 1);
-user_pref("dom.ipc.processCount", 2);
+user_pref("browser.tabs.min_inactive_duration_before_unload", 60000);
+user_pref("browser.sessionhistory.max_total_viewers", 0);
+user_pref("dom.ipc.processCount", 1);
+user_pref("dom.ipc.processCount.webIsolated", 1);
+user_pref("browser.cache.memory.enable", true);
+user_pref("browser.cache.memory.capacity", 32768);
+user_pref("browser.cache.disk.enable", true);
+user_pref("image.mem.decode_bytes_at_a_time", 16384);
 user_pref("media.ffmpeg.vaapi.enabled", true);
 user_pref("gfx.webrender.all", true);
 user_pref("browser.compactmode.show", true);
 user_pref("browser.uidensity", 1);
+user_pref("browser.newtabpage.activity-stream.feeds.topsites", false);
+user_pref("browser.newtabpage.activity-stream.feeds.section.topstories", false);
 user_pref("toolkit.telemetry.enabled", false);
 user_pref("toolkit.telemetry.unified", false);
 user_pref("browser.newtabpage.activity-stream.feeds.telemetry", false);

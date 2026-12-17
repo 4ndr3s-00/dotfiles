@@ -1,10 +1,6 @@
 if status is-interactive
     set fish_greeting
 
-    if command -v starship &>/dev/null
-        starship init fish | source
-    end
-
     alias celar "printf '\033[2J\033[3J\033[1;1H'"
     alias claer "printf '\033[2J\033[3J\033[1;1H'"
     if command -v eza &>/dev/null

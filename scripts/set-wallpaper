@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Lightweight swaybg wallpaper manager (~3 MB) with solid #0B0C0F fallback
+# Ultra-Low Wallpaper Manager:
+# Solid #0B0C0F uses Hyprland's native background_color (0 MB extra daemon!)
+# Image mode spawns lightweight swaybg (~3 MB)
 set -euo pipefail
 
 CACHE_FILE="$HOME/.cache/current_wallpaper"
@@ -10,8 +12,7 @@ apply_solid() {
     mkdir -p "$HOME/.cache"
     echo "SOLID" > "$CACHE_FILE"
     rm -f "$LINK_FILE"
-    setsid -f swaybg -c "#0B0C0F" >/dev/null 2>&1
-    notify-send "Wallpaper" "Obsidian Solid (#0B0C0F)" 2>/dev/null || true
+    notify-send "Wallpaper" "Obsidian Solid (#0B0C0F · 0 MB)" 2>/dev/null || true
 }
 
 apply_image() {
@@ -35,16 +36,12 @@ case "${1:-}" in
     --restore)
         if [ -f "$CACHE_FILE" ]; then
             target="$(cat "$CACHE_FILE")"
-            if [ "$target" = "SOLID" ] || [ ! -f "$target" ]; then
-                pkill -x swaybg 2>/dev/null || true
-                setsid -f swaybg -c "#0B0C0F" >/dev/null 2>&1
-            else
+            if [ "$target" != "SOLID" ] && [ -f "$target" ]; then
                 pkill -x swaybg 2>/dev/null || true
                 setsid -f swaybg -i "$target" -m fill >/dev/null 2>&1
+            else
+                pkill -x swaybg 2>/dev/null || true
             fi
-        else
-            pkill -x swaybg 2>/dev/null || true
-            setsid -f swaybg -c "#0B0C0F" >/dev/null 2>&1
         fi
         ;;
     "")

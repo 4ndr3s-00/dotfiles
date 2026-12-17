@@ -1,14 +1,14 @@
 -- ==============================================================================
--- Hyprland (Lua) — Cupertino Obsidian: Minimal Edition
--- Low-spec & Extreme Minimalism (VFR, 0 shadows, 1-pass layer blur, swaybg)
+-- Hyprland (Lua) — Cupertino Obsidian: Ultra-Low RAM Edition (<= 4 GB RAM)
+-- Zero blur, zero shadows, zero animations, VFR, direct scanout, solid obsidian
 -- ==============================================================================
 
 local mainMod = "SUPER"
 local home = os.getenv("HOME")
 local binDir = home .. "/.local/bin"
 local terminal = "footclient"
-local fileManager = "thunar"
-local menu = "rofi -show drun"
+local fileManager = "footclient -e yazi"
+local menu = "fuzzel"
 local browser = "firefox"
 
 -- Monitors configuration persistence
@@ -51,20 +51,19 @@ hl.config({
 hl.config({
     general = {
         gaps_in = 3,
-        gaps_out = 5,
+        gaps_out = 4,
         border_size = 1,
         col = {
-            active_border = {
-                colors = { "rgba(ff3b3088)", "rgba(ffffff24)" },
-                angle = 45,
-            },
-            inactive_border = "rgba(ffffff0d)",
+            active_border = "rgba(ff3b30cc)",
+            inactive_border = "rgba(272930ff)",
         },
         layout = "dwindle",
         resize_on_border = true,
     },
 })
 
+-- Zero blur + zero shadows saves ~80-150 MB of shared GPU framebuffer RAM on iGPUs
+-- Cupertino Obsidian style is preserved via solid obsidian surfaces, 1px specular borders, rounding & #FF3B30 accents
 hl.config({
     decoration = {
         rounding = 8,
@@ -76,36 +75,16 @@ hl.config({
             enabled = false,
         },
         blur = {
-            enabled = true,
-            size = 3,
-            passes = 1,
-            new_optimizations = true,
-            xray = true,
-            ignore_opacity = false,
+            enabled = false,
         },
     },
 })
 
 hl.config({
     animations = {
-        enabled = true,
+        enabled = false,
     },
 })
-
--- Snappy Minimal Bezier Curves (fast, low frame budget)
-hl.curve("minEase",  { type = "bezier", points = { {0.22, 1.00}, {0.36, 1.00} } })
-hl.curve("minSlide", { type = "bezier", points = { {0.25, 1.00}, {0.50, 1.00} } })
-
-hl.animation({ leaf = "windowsIn",   enabled = true,  speed = 1.6, bezier = "minEase",  style = "popin 95%" })
-hl.animation({ leaf = "windowsOut",  enabled = true,  speed = 1.4, bezier = "minEase",  style = "popin 95%" })
-hl.animation({ leaf = "windowsMove", enabled = true,  speed = 1.6, bezier = "minEase" })
-hl.animation({ leaf = "fadeIn",      enabled = true,  speed = 1.4, bezier = "minEase" })
-hl.animation({ leaf = "fadeOut",     enabled = true,  speed = 1.2, bezier = "minEase" })
-hl.animation({ leaf = "fadeDim",     enabled = false })
-hl.animation({ leaf = "layersIn",    enabled = true,  speed = 1.4, bezier = "minEase",  style = "fade" })
-hl.animation({ leaf = "layersOut",   enabled = true,  speed = 1.2, bezier = "minEase",  style = "fade" })
-hl.animation({ leaf = "workspaces",  enabled = true,  speed = 2.0, bezier = "minSlide", style = "slide" })
-hl.animation({ leaf = "border",      enabled = false })
 
 hl.config({
     dwindle = {
@@ -118,6 +97,14 @@ hl.config({
         vfr = true,
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
+        disable_autoreload = true,
+        background_color = "0x0B0C0F",
+    },
+})
+
+hl.config({
+    render = {
+        direct_scanout = 1,
     },
 })
 
@@ -138,6 +125,7 @@ hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(binDir .. "/toggle-pin-float"))
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exit())
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
@@ -177,6 +165,8 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(binDir .. "/osd-control bri-dow
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(binDir .. "/quick-menu"))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(binDir .. "/quick-menu"))
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd(binDir .. "/system-hud"))
+hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd(binDir .. "/toggle-bar"))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(binDir .. "/wifi-menu"))
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd(binDir .. "/monitor-layout"))
 hl.bind("XF86Display", hl.dsp.exec_cmd(binDir .. "/monitor-layout"))
@@ -185,13 +175,7 @@ hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(binDir .. "/power-menu"))
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Window Rules (solid windows by default for crisp text and minimal GPU overdraw)
-hl.window_rule({
-    name = "foot-subtle",
-    match = { class = "footclient|foot" },
-    opacity = 0.94,
-})
-
+-- Window Rules (100% solid windows for zero alpha-blending overhead)
 hl.window_rule({
     name = "auto-float-modals",
     match = { modal = true },
@@ -207,29 +191,8 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name = "pavucontrol-float",
-    match = { class = ".*pavucontrol.*" },
-    float = true,
-    center = true,
-    size = "720 480",
-})
-
-hl.window_rule({
-    name = "network-bluetooth-float",
-    match = { class = "nm-connection-editor|.*blueman.*" },
-    float = true,
-    center = true,
-    size = "640 460",
-})
-
-hl.window_rule({
     name = "picture-in-picture-float",
     match = { title = "^(Picture-in-Picture|Picture in picture)$" },
     float = true,
     pin = true,
 })
-
--- Layer Rules (light 1-pass blur only on UI overlays)
-hl.layer_rule({ name = "waybar-blur",        match = { namespace = "waybar" },        blur = true, ignore_alpha = 0.1 })
-hl.layer_rule({ name = "rofi-blur",          match = { namespace = "rofi" },          blur = true, ignore_alpha = 0.1 })
-hl.layer_rule({ name = "notifications-blur", match = { namespace = "notifications" }, blur = true, ignore_alpha = 0.1 })

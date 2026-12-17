@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Cupertino Obsidian (Red Edition) — Minimal Branch Installer
-# Low-Spec & Extreme Minimalism (Arch Linux + Hyprland Lua + swaybg + Rofi)
+# Cupertino Obsidian (Red Edition) — Ultra-Low RAM Branch Installer (<= 4 GB RAM)
+# Arch Linux + Hyprland (0 blur/shadows/anim) + Fuzzel + Native Fish + ZRAM Kit
 # ==============================================================================
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TS="$(date +%Y%m%d_%H%M%S)"
-BACKUP_DIR="$HOME/.config/backups_cupertino_minimal_$TS"
+BACKUP_DIR="$HOME/.config/backups_cupertino_ultralow_$TS"
 
 WITH_PACKAGES=false
 WITH_FIREFOX=false
@@ -20,13 +20,13 @@ usage() {
     cat <<EOF
 Uso: ./install.sh [opciones]
 
-Opciones (rama minimal):
-  --packages       Instala dependencias ligeras con pacman y yay/paru (Arch Linux)
-  --firefox        Aplica optimización user.js (low-RAM) y tema Safari Obsidian
+Opciones (rama ultra-low para <= 4 GB RAM):
+  --packages       Instala dependencias ultra-ligeras desde repos oficiales (0 AUR obligatorio)
+  --firefox        Aplica perfil extremo <= 4 GB RAM (user.js) + tema Safari Obsidian
   --vscode         Instala el tema Cupertino Obsidian (Red) en VS Code + flags Wayland
   --vesktop        Instala el tema Cupertino Obsidian y flags Wayland para Vesktop
   --nvim           Copia la configuración de Neovim
-  --system-ram     Aplica optimizaciones opcionales de ZRAM y journald (requiere sudo)
+  --system-ram     RECOMENDADO en <= 4 GB: Instala zram-generator (zstd), sysctl, journald 8M y earlyoom
   --all            Activa --firefox --vscode --vesktop --nvim
   -h, --help       Muestra esta ayuda
 EOF
@@ -59,32 +59,17 @@ for arg in "$@"; do
 done
 
 install_packages() {
-    echo ">>> Instalando paquetes ligeros con pacman..."
+    echo ">>> Instalando paquetes ultra-ligeros (repos oficiales de Arch)..."
     local official_pkgs=(
         hyprland hyprlock hypridle hyprsunset
-        waybar mako rofi foot fish starship swaybg
+        waybar mako fuzzel foot fish swaybg
         btop yazi eza fzf jq
-        thunar pavucontrol wireplumber brightnessctl
-        networkmanager wlr-randr
+        wireplumber brightnessctl networkmanager wlr-randr
         inter-font ttf-jetbrains-mono-nerd
         qt5ct qt6ct kvantum libnotify
+        zram-generator earlyoom
     )
     sudo pacman -S --needed --noconfirm "${official_pkgs[@]}"
-
-    local aur_helper=""
-    if command -v paru >/dev/null 2>&1; then
-        aur_helper="paru"
-    elif command -v yay >/dev/null 2>&1; then
-        aur_helper="yay"
-    fi
-
-    if [ -n "$aur_helper" ]; then
-        echo ">>> Instalando tema GTK/Iconos desde AUR con $aur_helper..."
-        "$aur_helper" -S --needed --noconfirm adw-gtk-theme whitesur-icon-theme
-    else
-        echo ">>> Aviso: No se detectó yay ni paru. Opcionalmente instala desde AUR:"
-        echo "    adw-gtk-theme whitesur-icon-theme"
-    fi
 }
 
 if [ "$WITH_PACKAGES" = true ]; then
@@ -93,24 +78,20 @@ fi
 
 echo ">>> Creando respaldo de configuraciones existentes en: $BACKUP_DIR"
 mkdir -p "$BACKUP_DIR"
-for dir in hypr waybar mako rofi foot fish fastfetch gtk-3.0 gtk-4.0 qt5ct qt6ct yazi; do
+for dir in hypr waybar mako fuzzel foot fish gtk-3.0 gtk-4.0 qt5ct qt6ct yazi; do
     if [ -e "$HOME/.config/$dir" ]; then
         cp -a "$HOME/.config/$dir" "$BACKUP_DIR/"
     fi
 done
-if [ -f "$HOME/.config/starship.toml" ]; then
-    cp -a "$HOME/.config/starship.toml" "$BACKUP_DIR/"
-fi
 
-echo ">>> Desplegando configuraciones minimalistas..."
+echo ">>> Desplegando configuraciones ultra-low..."
 mkdir -p \
     "$HOME/.config/hypr" \
     "$HOME/.config/waybar" \
     "$HOME/.config/mako" \
-    "$HOME/.config/rofi/scripts" \
+    "$HOME/.config/fuzzel" \
     "$HOME/.config/foot" \
-    "$HOME/.config/fish" \
-    "$HOME/.config/fastfetch" \
+    "$HOME/.config/fish/functions" \
     "$HOME/.config/gtk-3.0" \
     "$HOME/.config/gtk-4.0" \
     "$HOME/.config/btop/themes" \
@@ -125,13 +106,10 @@ cp "$REPO_DIR/configs/hypr/hypridle.conf" "$HOME/.config/hypr/hypridle.conf"
 cp "$REPO_DIR/configs/waybar/config.jsonc" "$HOME/.config/waybar/config.jsonc"
 cp "$REPO_DIR/configs/waybar/style.css" "$HOME/.config/waybar/style.css"
 cp "$REPO_DIR/configs/mako/config" "$HOME/.config/mako/config"
-cp "$REPO_DIR/configs/rofi/config.rasi" "$HOME/.config/rofi/config.rasi"
-cp "$REPO_DIR/configs/rofi/wallpaper-selector.sh" "$HOME/.config/rofi/scripts/wallpaper-selector.sh"
-chmod +x "$HOME/.config/rofi/scripts/wallpaper-selector.sh"
+cp "$REPO_DIR/configs/fuzzel/fuzzel.ini" "$HOME/.config/fuzzel/fuzzel.ini"
 cp "$REPO_DIR/configs/foot/foot.ini" "$HOME/.config/foot/foot.ini"
 cp "$REPO_DIR/configs/fish/config.fish" "$HOME/.config/fish/config.fish"
-cp "$REPO_DIR/configs/starship/starship.toml" "$HOME/.config/starship.toml"
-cp "$REPO_DIR/configs/fastfetch/config.jsonc" "$HOME/.config/fastfetch/config.jsonc"
+cp "$REPO_DIR/configs/fish/functions/fish_prompt.fish" "$HOME/.config/fish/functions/fish_prompt.fish"
 cp "$REPO_DIR/configs/gtk-3.0/settings.ini" "$HOME/.config/gtk-3.0/settings.ini"
 cp "$REPO_DIR/configs/gtk-3.0/gtk.css" "$HOME/.config/gtk-3.0/gtk.css"
 
@@ -153,8 +131,8 @@ cp "$REPO_DIR/configs/qt6ct/CupertinoObsidian.conf" "$HOME/.config/qt5ct/colors/
 sed "s|__HOME__|$HOME|g" "$REPO_DIR/configs/qt6ct/qt6ct.conf" > "$HOME/.config/qt6ct/qt6ct.conf"
 sed "s|__HOME__|$HOME|g; s|qt6ct|qt5ct|g" "$REPO_DIR/configs/qt6ct/qt6ct.conf" > "$HOME/.config/qt5ct/qt5ct.conf"
 
-echo ">>> Instalando scripts ligeros en ~/.local/bin..."
-for script in set-wallpaper quick-menu power-menu wifi-menu osd-control toggle-pin-float afk-mode monitor-layout; do
+echo ">>> Instalando scripts zero-RAM en ~/.local/bin..."
+for script in toggle-bar system-hud set-wallpaper wallpaper-selector quick-menu power-menu wifi-menu osd-control toggle-pin-float afk-mode monitor-layout; do
     cp "$REPO_DIR/scripts/$script" "$HOME/.local/bin/$script"
     chmod +x "$HOME/.local/bin/$script"
 done
@@ -190,7 +168,7 @@ if [ "$WITH_FIREFOX" = true ]; then
         fi
     done
     if [ -n "$FF_PROF" ] && [ -d "$FF_PROF" ]; then
-        echo ">>> Aplicando user.js (low-RAM) y userChrome.css en $FF_PROF..."
+        echo ">>> Aplicando perfil Firefox ultra-low (<= 4 GB RAM) en $FF_PROF..."
         mkdir -p "$FF_PROF/chrome"
         cp "$REPO_DIR/configs/firefox/user.js" "$FF_PROF/user.js"
         cp "$REPO_DIR/configs/firefox/userChrome.css" "$FF_PROF/chrome/userChrome.css"
@@ -200,11 +178,19 @@ if [ "$WITH_FIREFOX" = true ]; then
 fi
 
 if [ "$WITH_SYSTEM_RAM" = true ]; then
-    echo ">>> Aplicando tuning opcional de ZRAM y journald..."
-    sudo install -Dm644 "$REPO_DIR/configs/system/99-zram-tuning.conf" /etc/sysctl.d/99-zram-tuning.conf
-    sudo install -Dm644 "$REPO_DIR/configs/system/00-journald-ram.conf" /etc/systemd/journald.conf.d/00-journald-ram.conf
+    echo ">>> Aplicando Kit de Supervivencia RAM (<= 4 GB): ZRAM zstd + sysctl + journald 8M + earlyoom..."
+    sudo install -Dm644 "$REPO_DIR/configs/system/zram-generator.conf" /etc/systemd/zram-generator.conf
+    sudo install -Dm644 "$REPO_DIR/configs/system/99-zram-ultra-low.conf" /etc/sysctl.d/99-zram-ultra-low.conf
+    sudo install -Dm644 "$REPO_DIR/configs/system/00-journald-ultra-low.conf" /etc/systemd/journald.conf.d/00-journald-ultra-low.conf
     sudo sysctl --system >/dev/null
+    sudo systemctl daemon-reload
     sudo systemctl restart systemd-journald
+    sudo systemctl start systemd-zram-setup@zram0.service 2>/dev/null || true
+
+    if command -v earlyoom >/dev/null 2>&1; then
+        sudo install -Dm644 "$REPO_DIR/configs/system/earlyoom.conf" /etc/default/earlyoom
+        sudo systemctl enable --now earlyoom
+    fi
 fi
 
 if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
@@ -222,5 +208,9 @@ if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
 fi
 
 echo ""
-echo ">>> Instalación de rama minimal completada."
+echo ">>> Instalación de rama ultra-low completada."
 echo ">>> Respaldo anterior guardado en: $BACKUP_DIR"
+echo ">>> Consejos <= 4 GB RAM:"
+echo "    - Pulsa Super+Shift+B para apagar/encender Waybar (modo 0 MB de barra)."
+echo "    - Pulsa Super+I para ver reloj, RAM, batería y Wi-Fi en el HUD instantáneo."
+echo "    - Si editas hyprland.lua, recarga manualmente con Super+Shift+R (autoreload desactivado)."

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Zero-RAM Wallpaper Selector via Fuzzel + swaybg / 0-RAM Obsidian Solid
+set -euo pipefail
+
+wallDIR="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
+if [ ! -d "$wallDIR" ] && [ -d "$HOME/Desktop/Wallpapers" ]; then
+    wallDIR="$HOME/Desktop/Wallpapers"
+fi
+
+OPTIONS="● Solid Obsidian (#0B0C0F · 0 MB)"
+if [ -d "$wallDIR" ]; then
+    IMAGES=$(find -L "$wallDIR" -maxdepth 2 -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) -printf "%f\n" | sort)
+    if [ -n "$IMAGES" ]; then
+        OPTIONS="${OPTIONS}\n${IMAGES}"
+    fi
+fi
+
+CHOICE=$(printf "%b\n" "$OPTIONS" | fuzzel --dmenu --prompt="Wallpaper ❯ " --lines=10 --width=38)
+[ -z "${CHOICE:-}" ] && exit 0
+
+if [[ "$CHOICE" == "● Solid Obsidian"* ]]; then
+    "$HOME/.local/bin/set-wallpaper" --solid
+else
+    FILE=$(find -L "$wallDIR" -maxdepth 2 -type f -name "$CHOICE" -print -quit)
+    [ -n "$FILE" ] && "$HOME/.local/bin/set-wallpaper" "$FILE"
+fi

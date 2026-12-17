@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Zero-RAM Power Menu via Rofi (Cupertino Obsidian Minimal)
+# Zero-RAM Power Menu via Fuzzel (Cupertino Obsidian Ultra-Low)
 set -euo pipefail
 
 CHOICE=$(printf "󰌾  Bloquear\n󰤄  Suspender\n󰜉  Reiniciar\n󰐥  Apagar\n󰍃  Cerrar sesión" | \
-    rofi -dmenu -i -p "Sesión" -theme "$HOME/.config/rofi/config.rasi" -theme-str 'window { width: 280px; } listview { lines: 5; }')
+    fuzzel --dmenu --prompt="Sesión ❯ " --lines=5 --width=24)
 
 case "${CHOICE:-}" in
-    *Bloquear*)      hyprlock ;;
-    *Suspender*)     systemctl suspend ;;
-    *Reiniciar*)     systemctl reboot ;;
-    *Apagar*)        systemctl poweroff ;;
+    *Bloquear*)        hyprlock ;;
+    *Suspender*)       systemctl suspend ;;
+    *Reiniciar*)       systemctl reboot ;;
+    *Apagar*)          systemctl poweroff ;;
     *"Cerrar sesión"*) hyprctl dispatch exit ;;
 esac

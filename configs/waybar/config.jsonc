@@ -2,10 +2,10 @@
     {
         "layer": "top",
         "position": "top",
-        "height": 24,
+        "height": 22,
         "margin-top": 4,
-        "margin-left": 6,
-        "margin-right": 6,
+        "margin-left": 4,
+        "margin-right": 4,
         "margin-bottom": 0,
         "spacing": 4,
         "modules-left": [
@@ -15,7 +15,7 @@
             "clock"
         ],
         "modules-right": [
-            "network",
+            "memory",
             "pulseaudio",
             "battery",
             "custom/power"
@@ -24,44 +24,34 @@
             "disable-scroll": true,
             "all-outputs": false,
             "warp-on-scroll": false,
-            "format": "{name}",
-            "cursor": true
+            "format": "{name}"
         },
         "clock": {
+            "interval": 30,
             "format": "{:%a %d %b  %I:%M %p}",
-            "tooltip-format": "<span size='10000' font-family='JetBrainsMono Nerd Font'><tt>{calendar}</tt></span>",
-            "calendar": {
-                "mode": "month",
-                "format": {
-                    "months": "<span color='#F5F5F7'><b>{}</b></span>",
-                    "weekdays": "<span color='#A1A1AA'>{}</span>",
-                    "days": "<span color='#6E6E73'>{}</span>",
-                    "today": "<span color='#FF3B30'><b><u>{}</u></b></span>"
-                }
-            },
+            "tooltip": false,
             "on-click": "$HOME/.local/bin/quick-menu"
         },
-        "network": {
-            "interval": 15,
-            "format-wifi": "\udb82\udd28",
-            "format-ethernet": "\udb80\ude00",
-            "format-disconnected": "\udb82\udd2d",
-            "tooltip-format": "{essid} ({signalStrength}%)",
-            "on-click": "$HOME/.local/bin/wifi-menu",
-            "on-click-right": "nm-connection-editor"
+        "memory": {
+            "interval": 10,
+            "format": "RAM {percentage}%",
+            "states": {
+                "warning": 75,
+                "critical": 85
+            },
+            "tooltip-format": "{used:0.1f}G / {total:0.1f}G",
+            "on-click": "footclient -e btop"
         },
         "pulseaudio": {
             "format": "{icon} {volume}%",
             "format-muted": "\udb81\udd81 {volume}%",
             "format-icons": {
-                "headphone": "\udb80\udecb",
                 "default": ["\udb81\udd7f", "\udb81\udd80", "\udb81\udd7e"]
             },
-            "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-            "on-click-right": "pavucontrol"
+            "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
         },
         "battery": {
-            "interval": 45,
+            "interval": 60,
             "states": {
                 "warning": 30,
                 "critical": 15
@@ -84,34 +74,32 @@
     {
         "layer": "top",
         "position": "top",
-        "height": 26,
+        "height": 22,
         "margin-top": 4,
-        "margin-left": 10,
-        "margin-right": 10,
+        "margin-left": 6,
+        "margin-right": 6,
         "margin-bottom": 0,
-        "spacing": 6,
+        "spacing": 4,
         "modules-left": ["hyprland/workspaces"],
         "modules-center": ["clock"],
-        "modules-right": ["network", "pulseaudio", "custom/power"],
+        "modules-right": ["memory", "pulseaudio", "custom/power"],
         "hyprland/workspaces": {
             "disable-scroll": true,
             "all-outputs": false,
             "warp-on-scroll": false,
-            "format": "{name}",
-            "cursor": true
+            "format": "{name}"
         },
         "clock": {
+            "interval": 30,
             "format": "{:%a %d %b  %I:%M %p}",
-            "tooltip-format": "<span size='10000' font-family='JetBrainsMono Nerd Font'><tt>{calendar}</tt></span>",
+            "tooltip": false,
             "on-click": "$HOME/.local/bin/quick-menu"
         },
-        "network": {
-            "interval": 15,
-            "format-wifi": "\udb82\udd28",
-            "format-ethernet": "\udb80\ude00",
-            "format-disconnected": "\udb82\udd2d",
-            "tooltip-format": "{essid} ({signalStrength}%)",
-            "on-click": "$HOME/.local/bin/wifi-menu"
+        "memory": {
+            "interval": 10,
+            "format": "RAM {percentage}%",
+            "states": { "warning": 75, "critical": 85 },
+            "on-click": "footclient -e btop"
         },
         "pulseaudio": {
             "format": "{icon} {volume}%",

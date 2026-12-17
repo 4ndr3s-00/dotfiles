@@ -1,47 +1,58 @@
-# Mako — Cupertino Obsidian: Minimal Edition (Typographic, 0 icons)
-font=Inter 10.5
-background-color=#0E0F14EB
+# Mako — Cupertino Obsidian: Ultra-Low RAM Edition (Opaque, 0 icons, HUD support)
+font=Inter 10
+background-color=#0E0F14
 text-color=#F5F5F7
-border-color=#FFFFFF1F
+border-color=#272930
 border-size=1
 border-radius=10
-padding=10,12
-margin=8,8
+padding=9,12
+margin=6,8
 width=280
-height=110
+height=100
 max-visible=2
-max-history=3
+max-history=2
 layer=overlay
 anchor=top-right
-default-timeout=3000
+default-timeout=2800
 ignore-timeout=0
 icons=0
 markup=1
 actions=1
-progress-color=over #FF3B3055
+progress-color=over #3A1618
 
 [urgency=low]
-border-color=#FFFFFF14
-default-timeout=2000
+border-color=#1D1F26
+default-timeout=1800
 
 [urgency=normal]
-border-color=#FFFFFF1F
-default-timeout=3000
+border-color=#272930
+default-timeout=2800
 
 [urgency=high]
-border-color=#FF3B30CC
-default-timeout=5000
+border-color=#FF3B30
+default-timeout=4500
 
 [mode=dnd]
 invisible=1
 
 [app-name=osd]
 anchor=bottom-center
-margin=0,0,40,0
-width=200
-height=52
-padding=8,14
-border-radius=12
-default-timeout=1200
-progress-color=over #FF3B3044
+margin=0,0,34,0
+width=190
+height=48
+padding=8,12
+border-radius=10
+default-timeout=1100
+progress-color=over #4A181A
 format=<b>%s</b>  %b
+
+[app-name=hud]
+anchor=top-center
+margin=8,0,0,0
+width=440
+height=46
+padding=8,14
+border-color=#FF3B30
+border-radius=10
+default-timeout=3200
+format=<b>%s</b>\n%b

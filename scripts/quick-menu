@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Zero-RAM Quick Control Menu via Rofi (replaces resident/GTK4 control centers)
+# Zero-RAM Quick Control Menu via Fuzzel (Cupertino Obsidian Ultra-Low)
 set -euo pipefail
+
+BAR_STATE="OFF"
+pgrep -x waybar >/dev/null 2>&1 && BAR_STATE="ON"
 
 DND_STATE="OFF"
 makoctl mode 2>/dev/null | grep -q "dnd" && DND_STATE="ON"
@@ -11,11 +14,17 @@ pgrep -x hyprsunset >/dev/null 2>&1 && NIGHT_STATE="ON"
 AFK_STATE="OFF"
 "$HOME/.local/bin/afk-mode" status 2>/dev/null | grep -qiE 'active|on|true|1' && AFK_STATE="ON"
 
-CHOICE=$(printf "󰖩  Wi-Fi\n󰃜  Luz Nocturna [%s]\n󰂛  No Molestar [%s]\n󰊴  Modo AFK [%s]\n󰍹  Pantallas\n󰸉  Wallpapers\n󰍛  Monitor del sistema (btop)\n󰐥  Menú de energía" \
-    "$NIGHT_STATE" "$DND_STATE" "$AFK_STATE" | \
-    rofi -dmenu -i -p "Control" -theme "$HOME/.config/rofi/config.rasi" -theme-str 'window { width: 340px; } listview { lines: 8; }')
+CHOICE=$(printf "󰕮  Barra Waybar [%s]\n󰋼  Estado rápido (HUD)\n󰖩  Wi-Fi\n󰃜  Luz Nocturna [%s]\n󰂛  No Molestar [%s]\n󰊴  Modo AFK [%s]\n󰸉  Wallpapers\n󰍛  Monitor RAM (btop)\n󰐥  Energía" \
+    "$BAR_STATE" "$NIGHT_STATE" "$DND_STATE" "$AFK_STATE" | \
+    fuzzel --dmenu --prompt="Control ❯ " --lines=9 --width=32)
 
 case "${CHOICE:-}" in
+    *"Barra Waybar"*)
+        "$HOME/.local/bin/toggle-bar"
+        ;;
+    *"Estado rápido"*)
+        "$HOME/.local/bin/system-hud"
+        ;;
     *Wi-Fi*)
         "$HOME/.local/bin/wifi-menu"
         ;;
@@ -34,16 +43,13 @@ case "${CHOICE:-}" in
     *"Modo AFK"*)
         "$HOME/.local/bin/afk-mode" toggle
         ;;
-    *Pantallas*)
-        "$HOME/.local/bin/monitor-layout"
-        ;;
     *Wallpapers*)
-        rofi -show wallpaper
+        "$HOME/.local/bin/wallpaper-selector"
         ;;
     *Monitor*)
         setsid -f footclient -e btop >/dev/null 2>&1
         ;;
-    *energía*)
+    *Energía*)
         "$HOME/.local/bin/power-menu"
         ;;
 esac

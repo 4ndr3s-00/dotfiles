@@ -1,42 +1,40 @@
 #!/usr/bin/env bash
-# Cupertino Obsidian — Lightweight Wi-Fi Switcher (nmcli + rofi, 0 MB idle)
+# Zero-RAM Wi-Fi Selector via Fuzzel + nmcli (Cupertino Obsidian Ultra-Low)
+set -euo pipefail
 
-notify-send -t 2000 "Wi-Fi" "Escaneando redes..." >/dev/null 2>&1 || true
-
-WIFI_LIST=$(nmcli -t -f IN-USE,SSID,SECURITY,SIGNAL dev wifi list --rescan yes 2>/dev/null | awk -F: '
-$2 != "" {
-    mark = ($1 == "*") ? "● " : "  "
-    sec = ($3 != "" && $3 != "--") ? " [Lock]" : ""
-    printf "%s%s (%s%%)%s\n", mark, $2, $4, sec
-}')
-
-if [ -z "$WIFI_LIST" ]; then
-    WIFI_LIST="Activar Wi-Fi"
+WIFI_STATUS=$(nmcli -fields WIFI g | sed -n '2p' | tr -d ' ')
+if [ "$WIFI_STATUS" = "enabled" ]; then
+    TOGGLE="󰖪  Desactivar Wi-Fi"
+else
+    TOGGLE="󰖩  Activar Wi-Fi"
 fi
 
-CHOSEN=$(printf "%s\n" "$WIFI_LIST" | rofi -dmenu -i -p "Wi-Fi" -theme ~/.config/rofi/config.rasi)
-[ -z "$CHOSEN" ] && exit 0
+NETWORKS=$(nmcli -t -f IN-USE,SIGNAL,SSID dev wifi list --rescan auto 2>/dev/null | \
+    awk -F: '$3 != "" {
+        mark = ($1 == "*") ? "●" : " "
+        printf "%s  %3s%%  %s\n", mark, $2, $3
+    }' | sort -k2 -nr | awk '!seen[$3]++')
 
-if [ "$CHOSEN" = "Activar Wi-Fi" ]; then
+CHOICE=$(printf "%s\n%s" "$TOGGLE" "$NETWORKS" | fuzzel --dmenu --prompt="Wi-Fi ❯ " --lines=10 --width=36)
+[ -z "${CHOICE:-}" ] && exit 0
+
+if [[ "$CHOICE" == *"Activar Wi-Fi"* ]]; then
     nmcli radio wifi on
+    notify-send "Wi-Fi" "Activado"
+    exit 0
+elif [[ "$CHOICE" == *"Desactivar Wi-Fi"* ]]; then
+    nmcli radio wifi off
+    notify-send "Wi-Fi" "Desactivado"
     exit 0
 fi
 
-SSID=$(echo "$CHOSEN" | sed -E 's/^(● |  )//; s/ \([0-9]+%\)( \[Lock\])?$//')
+SSID=$(echo "$CHOICE" | sed -E 's/^[● ]+[0-9]+%[ ]+//')
+[ -z "$SSID" ] && exit 0
 
-if nmcli -t -f NAME connection show | grep -Fxq "$SSID"; then
-    if nmcli connection up id "$SSID" >/dev/null 2>&1; then
-        notify-send "Wi-Fi" "Conectado a $SSID"
-    else
-        PASS=$(rofi -dmenu -password -p "Contraseña ($SSID)" -theme ~/.config/rofi/config.rasi)
-        [ -n "$PASS" ] && nmcli dev wifi connect "$SSID" password "$PASS" && notify-send "Wi-Fi" "Conectado a $SSID"
-    fi
+if nmcli -g NAME connection show | grep -Fxq "$SSID"; then
+    nmcli connection up id "$SSID" && notify-send "Wi-Fi" "Conectado a $SSID" || notify-send -u critical "Wi-Fi" "Error al conectar a $SSID"
 else
-    if echo "$CHOSEN" | grep -q "\[Lock\]"; then
-        PASS=$(rofi -dmenu -password -p "Contraseña ($SSID)" -theme ~/.config/rofi/config.rasi)
-        [ -z "$PASS" ] && exit 0
-        nmcli dev wifi connect "$SSID" password "$PASS" && notify-send "Wi-Fi" "Conectado a $SSID" || notify-send -u critical "Wi-Fi" "Error al conectar a $SSID"
-    else
-        nmcli dev wifi connect "$SSID" && notify-send "Wi-Fi" "Conectado a $SSID" || notify-send -u critical "Wi-Fi" "Error al conectar a $SSID"
-    fi
+    PASS=$(fuzzel --dmenu --password --prompt="Clave ($SSID) ❯ " --lines=0 --width=34)
+    [ -z "${PASS:-}" ] && exit 0
+    nmcli dev wifi connect "$SSID" password "$PASS" && notify-send "Wi-Fi" "Conectado a $SSID" || notify-send -u critical "Wi-Fi" "Error al conectar a $SSID"
 fi

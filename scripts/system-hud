@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Zero-RAM System HUD via Mako (Cupertino Obsidian Ultra-Low)
+# Works even when Waybar is turned off with Super+Shift+B
+set -euo pipefail
+
+TIME_STR="$(date +'%a %d %b · %I:%M %p')"
+RAM_STR="$(free -m | awk '/Mem:/ {printf "%d/%d MB (%d%%)", $3, $2, ($3*100)/$2}')"
+VOL_STR="$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | awk '{if ($0 ~ /MUTED/) print "Mute"; else printf "%d%%", $2*100}' || echo "N/A")"
+BAT_STR="$(cat /sys/class/power_supply/BAT*/capacity 2>/dev/null | head -n1 || true)"
+WIFI_STR="$(nmcli -t -f ACTIVE,SSID dev wifi 2>/dev/null | awk -F: '$1=="yes"{print $2; exit}' || true)"
+
+LINE="RAM: ${RAM_STR}   ·   Vol: ${VOL_STR}"
+[ -n "$BAT_STR" ] && LINE="${LINE}   ·   Bat: ${BAT_STR}%"
+[ -n "$WIFI_STR" ] && LINE="${LINE}   ·   Wi-Fi: ${WIFI_STR}"
+
+notify-send -a "hud" -t 3200 -h string:x-canonical-private-synchronous:sys-hud "$TIME_STR" "$LINE"

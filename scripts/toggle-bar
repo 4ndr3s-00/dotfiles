@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Toggle Waybar completely on/off (frees ~30-45 MB RAM immediately when hidden)
+set -euo pipefail
+
+if pgrep -x waybar >/dev/null 2>&1; then
+    pkill -x waybar
+    notify-send -a "osd" -t 1400 "Barra" "Oculta (Modo 0 MB)"
+else
+    setsid -f waybar >/dev/null 2>&1
+fi
