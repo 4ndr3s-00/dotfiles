@@ -4,6 +4,18 @@ Entorno minimalista de escritorio para **Arch Linux** y **Hyprland (configuraci�
 
 ---
 
+## Ediciones / Ramas disponibles
+
+Este repositorio ofrece **3 ramas** con la misma identidad visual adaptadas al hardware de cada equipo:
+
+| Rama | Perfil objetivo | Consumo estimado (escritorio) | Clonar |
+| :--- | :--- | :--- | :--- |
+| **`main`** *(actual)* | PCs modernos (>= 8 GB RAM) · Experiencia completa (blur 2 pasadas, sombras, Control Center GTK4, `desktop-cava`, `awww`) | ~100–120 MB | `git clone https://github.com/4ndr3s-00/dotfiles.git` |
+| **[`minimal`](../../tree/minimal)** | PCs de bajo rendimiento (4–8 GB RAM) o minimalismo extremo (sin sombras ni GTK4/Python, `swaybg`, Waybar esencial, menús Rofi `0 MB` en reposo) | ~50–65 MB | `git clone -b minimal https://github.com/4ndr3s-00/dotfiles.git` |
+| **[`ultra-low`](../../tree/ultra-low)** | PCs de ultrabajo rendimiento (<= 4 GB RAM) sin perder el estilo (0 blur/sombras/animaciones, ahorra ~80–150 MB en iGPU, `fuzzel`, Fish nativo, barra ocultable `0 MB` + HUD, kit ZRAM + `earlyoom`) | ~25–40 MB *(~12–18 MB sin barra)* | `git clone -b ultra-low https://github.com/4ndr3s-00/dotfiles.git` |
+
+---
+
 ## Características principales
 
 - **Compositor:** Hyprland (`.lua`) con blur selectivo en superficies glass y curvas Bézier estilo *Apple Fluid Light*.
