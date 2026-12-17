@@ -1,66 +1,147 @@
-# Cupertino Obsidian (Red Edition) — Rama `minimal`
+<div align="center">
 
-Edición enfocada en **PCs de bajo rendimiento (4–8 GB RAM)** y usuarios que buscan **minimalismo casi extremo** sin sacrificar la identidad visual de Cupertino Obsidian (`#0B0C0F` + `#FF3B30`).
+<img src="./assets/banner.svg" alt="Cupertino Obsidian — Minimal Edition" width="100%" />
+
+<br />
+<br />
+
+<!-- Language Switcher -->
+<a href="./README.md">
+  <img src="https://img.shields.io/badge/Language-English-FF3B30?style=for-the-badge&labelColor=13151B" alt="English" />
+</a>
+<a href="./README.es.md">
+  <img src="https://img.shields.io/badge/Idioma-Espa%C3%B1ol-272930?style=for-the-badge&labelColor=0B0C0F" alt="Español" />
+</a>
+
+<br />
+<br />
+
+<img src="https://img.shields.io/badge/Branch-minimal-FF3B30?style=flat-square&labelColor=13151B" alt="Branch minimal" />
+<img src="https://img.shields.io/badge/Target-4--8_GB_RAM-F5F5F7?style=flat-square&labelColor=13151B" alt="Target 4-8 GB RAM" />
+<img src="https://img.shields.io/badge/Stack_RAM-~50--65_MB-30D158?style=flat-square&labelColor=13151B" alt="Stack RAM ~50-65 MB" />
+<img src="https://img.shields.io/badge/Zero_GTK4_Apps-Rofi_0MB_Idle-A1A1AA?style=flat-square&labelColor=13151B" alt="Zero GTK4 Apps" />
+
+<br />
+<br />
+
+**Cupertino Obsidian (`minimal` branch) — Built for low-spec PCs (`4–8 GB RAM`) and extreme minimalists.**<br />
+Zero visual clutter, zero Python/GTK4 daemons, zero shadows, `swaybg`, and `0 MB`-idle Rofi menus.
+
+<br />
+
+[Editions](#editions-comparison) &nbsp;&middot;&nbsp;
+[What Changed](#whats-optimized-in-minimal) &nbsp;&middot;&nbsp;
+[Palette](#design-system) &nbsp;&middot;&nbsp;
+[Installation](#quick-installation) &nbsp;&middot;&nbsp;
+[Keybindings](#keybindings)
+
+</div>
 
 ---
 
-## Ramas disponibles en este repositorio
+## Editions Comparison
 
-| Rama | Perfil objetivo | Consumo estimado (escritorio) | Enfoque |
+<div align="center">
+  <img src="./assets/editions-comparison.svg" alt="RAM Footprint Comparison Across Branches" width="100%" />
+</div>
+
+<br />
+
+| Branch | Target Hardware | Desktop Stack RAM | Quick Switch |
 | :--- | :--- | :--- | :--- |
-| [`main`](../../tree/main) | PCs modernos (>= 8 GB RAM) | ~100–120 MB | Experiencia completa: blur 2 pasadas, sombras, Control Center GTK4, `desktop-cava`, `awww` |
-| **`minimal`** *(esta rama)* | Bajo rendimiento / Minimalismo extremo (4–8 GB RAM) | ~50–65 MB | 0 ruido visual, sin sombras ni Python/GTK4, `swaybg`, Waybar esencial, menús Rofi `0 MB` en reposo |
-| [`ultra-low`](../../tree/ultra-low) | Ultrabajo rendimiento (<= 4 GB RAM) | ~25–40 MB *(o ~12–18 MB sin barra)* | Sin blur/animaciones (ahorra ~80–150 MB en iGPU), `fuzzel`, prompt Fish nativo, kit ZRAM + `earlyoom` |
+| **[`main`](../../tree/main)** | Modern PCs (`>= 8 GB RAM`) | ~100–120 MB | `git clone https://github.com/4ndr3s-00/dotfiles.git` |
+| **`minimal`** *(current)* | Low-spec (`4–8 GB`) & Extreme Minimalism | **~50–65 MB** | `git clone -b minimal https://github.com/4ndr3s-00/dotfiles.git` |
+| **[`ultra-low`](../../tree/ultra-low)** | Ultra-Low-End PCs (`<= 4 GB RAM`) | ~25–40 MB *(~12–18 MB bar-off)* | `git clone -b ultra-low https://github.com/4ndr3s-00/dotfiles.git` |
 
 ---
 
-## Qué cambia en `minimal` respecto a `main`
+## What's Optimized in `minimal`
 
-- **Compositor (`hyprland.lua`):**
-  - `misc.vfr = true` (Variable Frame Rate: GPU en reposo cuando la pantalla está estática).
-  - **Sin sombras ni `dim_inactive`** y ventanas sólidas (`opacity = 1.0`, excepto `foot` al `0.94`) para cero sobre-dibujo y máxima nitidez.
-  - Blur ligero de **1 sola pasada** exclusivo en capas UI (`waybar`, `rofi`, `mako`) y animaciones rápidas sin rebotes.
-  - Borde activo sutil con acento carmesí (`#FF3B30`) para foco inmediato sin distracciones.
-- **Sin daemons pesados:**
-  - Reemplaza `awww-daemon` por **`swaybg`** (~3 MB estático, con soporte para lienzo sólido `#0B0C0F`).
-  - Elimina `desktop-cava`, `neowall`, `swayosd`, `wlogout` y las apps GTK4/Python (`control-center`, `wifi-panel`).
-  - En su lugar incluye menús instantáneos en Rofi (**0 MB en reposo**): `quick-menu` (`Super + N`), `wifi-menu` (`Super + Shift + W`) y `power-menu` (`Super + Escape`).
-- **Waybar minimalista (`24 px`):** Solo workspaces, reloj con calendario, red, volumen, batería y botón de energía. Sin `tray`, `mpris`, `bluetooth` ni polling innecesario.
-- **Mako tipográfico (`icons = 0`):** Notificaciones y OSD de brillo/volumen ultracompactos.
-- **Shell instantánea:** `foot --server` sin parpadeo de cursor (`1500` líneas de scrollback) y `fish` sin ejecución automática de `fastfetch`.
+- **Lean Compositor (`hyprland.lua`):** `misc.vfr = true` (GPU idles when static), **no shadows**, **no `dim_inactive`**, solid windows (`opacity = 1.0`, `foot` at `0.94`), **1-pass blur** strictly on UI overlays (`waybar`, `rofi`, `mako`), and a crisp crimson (`#FF3B30`) active border.
+- **No Heavy Daemons:** Replaces `awww-daemon` with lightweight **`swaybg`** (~3 MB, with solid `#0B0C0F` mode). Removes `desktop-cava`, `neowall`, `swayosd`, `wlogout`, and all Python/GTK4 apps.
+- **`0 MB`-Idle Rofi Menus:** On-demand `quick-menu` (`Super + N`), `wifi-menu` (`Super + Shift + W`), and `power-menu` (`Super + Escape`) styled in Cupertino Obsidian.
+- **Essential 24px Waybar:** Keeps only workspaces, clock/calendar, network, volume, battery, and power — zero `tray`, `mpris`, `bluetooth`, or polling overhead.
+- **Typographic Mako (`icons = 0`) & Instant Fish:** Clean text-only notifications + OSD, `foot --server` with no cursor blink (`1500` scrollback lines), and instant shell startup (no auto-`fastfetch`).
 
 ---
 
-## Instalación rápida
+## Design System
+
+<div align="center">
+  <img src="./assets/palette.svg" alt="Cupertino Obsidian Color Palette" width="100%" />
+</div>
+
+---
+
+## Quick Installation
+
+> [!IMPORTANT]
+> Existing configs are automatically backed up to `~/.config/backups_cupertino_minimal_<timestamp>`.
 
 ```bash
 git clone -b minimal https://github.com/4ndr3s-00/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 
-# Instalar configuraciones base (con respaldo automático en ~/.config/)
+# Deploy configs & scripts
 ./install.sh
 
-# Instalar configuraciones + paquetes ligeros (Arch Linux)
+# Deploy configs + install lightweight Arch packages
 ./install.sh --packages
 
-# Incluir temas opcionales (Firefox low-RAM, VS Code, Vesktop, Neovim) + tuning ZRAM
+# Full optional stack (low-RAM Firefox, VS Code, Vesktop, Neovim & ZRAM tuning)
 ./install.sh --packages --all --system-ram
 ```
 
-> Si usas Fish shell, también puedes ejecutar `./install.fish` con las mismas opciones.
+> [!TIP]
+> Fish shell users can run `./install.fish` with the exact same flags.
 
 ---
 
-## Atajos principales (`Super`)
+## Keybindings
 
-| Atajo | Acción |
-| :--- | :--- |
-| `Super + T` | Terminal (`footclient`) |
-| `Super + D` | Lanzador de apps (`rofi`) |
-| `Super + N` / `Super + M` | Menú rápido de control (`quick-menu` en Rofi) |
-| `Super + Shift + W` | Selector de redes Wi-Fi (`wifi-menu`) |
-| `Super + Shift + M` | Selector de pantallas (`monitor-layout`) |
-| `Super + Escape` | Menú de energía (`power-menu` en Rofi) |
-| `Super + L` | Bloquear pantalla (`hyprlock`) |
-| `Super + B` / `E` / `Y` | Firefox / Thunar / Yazi |
-| `Super + C` / `F` / `V` / `W` | Cerrar / Fullscreen / Flotante / Pin |
+<table>
+  <tr>
+    <th align="left">Shortcut</th>
+    <th align="left">Action</th>
+    <th align="left">Shortcut</th>
+    <th align="left">Action</th>
+  </tr>
+  <tr>
+    <td><code>Super + T</code></td>
+    <td>Terminal (<code>footclient</code>)</td>
+    <td><code>Super + N</code> / <code>M</code></td>
+    <td>Rofi Quick Menu (<code>0 MB</code> idle)</td>
+  </tr>
+  <tr>
+    <td><code>Super + D</code></td>
+    <td>App Launcher (<code>rofi</code>)</td>
+    <td><code>Super + Shift + W</code></td>
+    <td>Wi-Fi Selector (<code>wifi-menu</code>)</td>
+  </tr>
+  <tr>
+    <td><code>Super + B</code> / <code>E</code> / <code>Y</code></td>
+    <td>Firefox / Thunar / Yazi</td>
+    <td><code>Super + Shift + M</code></td>
+    <td>Display Layout Selector</td>
+  </tr>
+  <tr>
+    <td><code>Super + L</code></td>
+    <td>Lock Screen (<code>hyprlock</code>)</td>
+    <td><code>Super + Escape</code></td>
+    <td>Rofi Power Menu</td>
+  </tr>
+  <tr>
+    <td><code>Super + C</code> / <code>F</code></td>
+    <td>Close / Fullscreen</td>
+    <td><code>Super + V</code> / <code>W</code></td>
+    <td>Float / Pin Window</td>
+  </tr>
+</table>
+
+---
+
+<div align="center">
+
+**MIT / Free to share, adapt, and customize.** &middot; Crafted by [@4ndr3s-00](https://github.com/4ndr3s-00)
+
+</div>
