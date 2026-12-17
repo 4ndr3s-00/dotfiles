@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="156" viewBox="0 0 1200 156" fill="none">
+  <rect x="1" y="1" width="1198" height="154" rx="14" fill="#0B0C0F" stroke="#FFFFFF" stroke-opacity="0.11" stroke-width="1"/>
+  <text x="28" y="34" fill="#A1A1AA" font-family="Inter, -apple-system, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.4">CUPERTINO OBSIDIAN · DESIGN TOKENS</text>
+
+  <!-- Swatch 1 -->
+  <g transform="translate(28, 50)">
+    <rect width="130" height="58" rx="10" fill="#0B0C0F" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1"/>
+    <text x="0" y="76" fill="#F5F5F7" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">#0B0C0F</text>
+    <text x="0" y="92" fill="#6E6E73" font-family="Inter, sans-serif" font-size="10.5">Obsidian Base</text>
+  </g>
+
+  <!-- Swatch 2 -->
+  <g transform="translate(173, 50)">
+    <rect width="130" height="58" rx="10" fill="#13151B" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1"/>
+    <text x="0" y="76" fill="#F5F5F7" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">#13151B</text>
+    <text x="0" y="92" fill="#6E6E73" font-family="Inter, sans-serif" font-size="10.5">Elevated Card</text>
+  </g>
+
+  <!-- Swatch 3 -->
+  <g transform="translate(318, 50)">
+    <rect width="130" height="58" rx="10" fill="#1E2028" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1"/>
+    <text x="0" y="76" fill="#F5F5F7" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">#272930</text>
+    <text x="0" y="92" fill="#6E6E73" font-family="Inter, sans-serif" font-size="10.5">Specular Border</text>
+  </g>
+
+  <!-- Swatch 4 -->
+  <g transform="translate(463, 50)">
+    <rect width="130" height="58" rx="10" fill="#6E6E73"/>
+    <text x="0" y="76" fill="#F5F5F7" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">#6E6E73</text>
+    <text x="0" y="92" fill="#6E6E73" font-family="Inter, sans-serif" font-size="10.5">Muted Label</text>
+  </g>
+
+  <!-- Swatch 5 -->
+  <g transform="translate(608, 50)">
+    <rect width="130" height="58" rx="10" fill="#A1A1AA"/>
+    <text x="0" y="76" fill="#F5F5F7" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">#A1A1AA</text>
+    <text x="0" y="92" fill="#6E6E73" font-family="Inter, sans-serif" font-size="10.5">Secondary Text</text>
+  </g>
+
+  <!-- Swatch 6 -->
+  <g transform="translate(753, 50)">
+    <rect width="130" height="58" rx="10" fill="#F5F5F7"/>
+    <text x="0" y="76" fill="#F5F5F7" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">#F5F5F7</text>
+    <text x="0" y="92" fill="#6E6E73" font-family="Inter, sans-serif" font-size="10.5">Titanium White</text>
+  </g>
+
+  <!-- Swatch 7 (Primary Accent) -->
+  <g transform="translate(898, 50)">
+    <rect width="130" height="58" rx="10" fill="#FF3B30"/>
+    <text x="0" y="76" fill="#FF3B30" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">#FF3B30</text>
+    <text x="0" y="92" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="10.5">Crimson Accent</text>
+  </g>
+
+  <!-- Swatch 8 (Status OK) -->
+  <g transform="translate(1043, 50)">
+    <rect width="129" height="58" rx="10" fill="#30D158"/>
+    <text x="0" y="76" fill="#F5F5F7" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">#30D158</text>
+    <text x="0" y="92" fill="#6E6E73" font-family="Inter, sans-serif" font-size="10.5">Status Healthy</text>
+  </g>
+</svg>
