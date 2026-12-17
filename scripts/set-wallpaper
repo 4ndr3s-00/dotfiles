@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Lightweight swaybg wallpaper manager (~3 MB) with solid #0B0C0F fallback
+set -euo pipefail
+
+CACHE_FILE="$HOME/.cache/current_wallpaper"
+LINK_FILE="$HOME/.config/hypr/current_wallpaper"
+
+apply_solid() {
+    pkill -x swaybg 2>/dev/null || true
+    mkdir -p "$HOME/.cache"
+    echo "SOLID" > "$CACHE_FILE"
+    rm -f "$LINK_FILE"
+    setsid -f swaybg -c "#0B0C0F" >/dev/null 2>&1
+    notify-send "Wallpaper" "Obsidian Solid (#0B0C0F)" 2>/dev/null || true
+}
+
+apply_image() {
+    local img="$1"
+    if [ ! -f "$img" ]; then
+        apply_solid
+        return
+    fi
+    pkill -x swaybg 2>/dev/null || true
+    mkdir -p "$HOME/.cache" "$HOME/.config/hypr"
+    echo "$img" > "$CACHE_FILE"
+    ln -sf "$img" "$LINK_FILE"
+    setsid -f swaybg -i "$img" -m fill >/dev/null 2>&1
+    notify-send "Wallpaper" "$(basename "$img")" 2>/dev/null || true
+}
+
+case "${1:-}" in
+    --solid)
+        apply_solid
+        ;;
+    --restore)
+        if [ -f "$CACHE_FILE" ]; then
+            target="$(cat "$CACHE_FILE")"
+            if [ "$target" = "SOLID" ] || [ ! -f "$target" ]; then
+                pkill -x swaybg 2>/dev/null || true
+                setsid -f swaybg -c "#0B0C0F" >/dev/null 2>&1
+            else
+                pkill -x swaybg 2>/dev/null || true
+                setsid -f swaybg -i "$target" -m fill >/dev/null 2>&1
+            fi
+        else
+            pkill -x swaybg 2>/dev/null || true
+            setsid -f swaybg -c "#0B0C0F" >/dev/null 2>&1
+        fi
+        ;;
+    "")
+        echo "Usage: set-wallpaper <image|--solid|--restore>" >&2
+        exit 1
+        ;;
+    *)
+        apply_image "$1"
+        ;;
+esac

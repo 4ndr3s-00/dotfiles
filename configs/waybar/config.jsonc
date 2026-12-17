@@ -2,36 +2,24 @@
     {
         "layer": "top",
         "position": "top",
-        "height": 28,
+        "height": 24,
         "margin-top": 4,
-        "margin-left": 8,
-        "margin-right": 8,
+        "margin-left": 6,
+        "margin-right": 6,
         "margin-bottom": 0,
         "spacing": 4,
         "modules-left": [
-            "custom/power",
             "hyprland/workspaces"
         ],
         "modules-center": [
-            "mpris",
             "clock"
         ],
         "modules-right": [
-            "tray",
-            "custom/afk",
-            "custom/display",
             "network",
-            "bluetooth",
-            "backlight",
             "pulseaudio",
             "battery",
-            "custom/control-center"
+            "custom/power"
         ],
-        "custom/power": {
-            "format": "\uf303",
-            "tooltip": false,
-            "on-click": "wlogout -b 5"
-        },
         "hyprland/workspaces": {
             "disable-scroll": true,
             "all-outputs": false,
@@ -39,29 +27,9 @@
             "format": "{name}",
             "cursor": true
         },
-        "custom/cava": {
-            "exec": "$HOME/.local/bin/waybar-cava",
-            "tooltip": false
-        },
-        "mpris": {
-            "format": "{player_icon} {artist} - {title}",
-            "format-paused": "",
-            "format-stopped": "",
-            "player-icons": {
-                "default": "\udb80\udf86",
-                "spotify": "\udb81\udcc7",
-                "firefox": "\udb80\ude39",
-                "chromium": "\udb80\udeaf"
-            },
-            "max-length": 30,
-            "ellipsis": "...",
-            "on-click": "playerctl play-pause",
-            "on-click-right": "playerctl next",
-            "on-click-middle": "playerctl previous"
-        },
         "clock": {
             "format": "{:%a %d %b  %I:%M %p}",
-            "tooltip-format": "<span size='10500' font-family='JetBrainsMono Nerd Font' line_height='1'><tt>{calendar}</tt></span>",
+            "tooltip-format": "<span size='10000' font-family='JetBrainsMono Nerd Font'><tt>{calendar}</tt></span>",
             "calendar": {
                 "mode": "month",
                 "format": {
@@ -71,130 +39,91 @@
                     "today": "<span color='#FF3B30'><b><u>{}</u></b></span>"
                 }
             },
-            "on-click": "$HOME/.local/bin/control-center"
-        },
-        "tray": {
-            "icon-size": 13,
-            "spacing": 6,
-            "cursor": true
-        },
-        "custom/afk": {
-            "exec": "if $HOME/.local/bin/afk-mode status 2>/dev/null | grep -qiE 'active|true|on|1'; then echo '{\"text\": \"\\udb80\\udea4\", \"class\": \"active\"}'; else echo '{\"text\": \"\", \"class\": \"inactive\"}'; fi",
-            "return-type": "json",
-            "signal": 8,
-            "tooltip": true,
-            "tooltip-text": "AFK Mode activo",
-            "on-click": "$HOME/.local/bin/afk-mode toggle; pkill -SIGRTMIN+8 waybar"
-        },
-        "custom/display": {
-            "format": "\udb80\udf79",
-            "tooltip": "Configuración de pantallas",
-            "on-click": "$HOME/.local/bin/monitor-layout"
+            "on-click": "$HOME/.local/bin/quick-menu"
         },
         "network": {
+            "interval": 15,
             "format-wifi": "\udb82\udd28",
             "format-ethernet": "\udb80\ude00",
-            "format-linked": "\udb81\uddaa",
             "format-disconnected": "\udb82\udd2d",
-            "tooltip-format": "{essid} ({signalStrength}%) — {ipaddr}/{cidr}\nClic: Cambiar red | Clic der.: Ajustes",
+            "tooltip-format": "{essid} ({signalStrength}%)",
             "on-click": "$HOME/.local/bin/wifi-menu",
             "on-click-right": "nm-connection-editor"
-        },
-        "bluetooth": {
-            "format": "\udb80\udcaf",
-            "format-disabled": "\udb80\udcb2",
-            "format-connected": "\udb80\udcb1",
-            "tooltip-format": "{controller_alias}\t{controller_address}",
-            "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{device_enumerate}",
-            "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
-            "on-click": "blueman-manager & sleep 1 && pkill blueman-tray"
-        },
-        "backlight": {
-            "format": "{icon} {percent}%",
-            "format-icons": ["\udb80\udcde", "\udb80\udcdf", "\udb80\udce0"]
         },
         "pulseaudio": {
             "format": "{icon} {volume}%",
             "format-muted": "\udb81\udd81 {volume}%",
-            "format-bluetooth": "\udb80\udcaf {volume}%",
-            "format-bluetooth-muted": "\udb81\udd81 {volume}%",
             "format-icons": {
                 "headphone": "\udb80\udecb",
-                "headset": "\udb80\udecb",
                 "default": ["\udb81\udd7f", "\udb81\udd80", "\udb81\udd7e"]
             },
-            "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle"
+            "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+            "on-click-right": "pavucontrol"
         },
         "battery": {
+            "interval": 45,
             "states": {
                 "warning": 30,
                 "critical": 15
             },
             "format": "{icon} {capacity}%",
-            "format-full": "{icon} {capacity}%",
             "format-charging": "\udb85\udc0b {capacity}%",
             "format-plugged": "\udb80\udc84 {capacity}%",
-            "format-alt": "{icon} {time}",
             "format-icons": [
                 "\udb80\udc8e", "\udb80\udc7a", "\udb80\udc7b", "\udb80\udc7c", "\udb80\udc7d",
                 "\udb80\udc7e", "\udb80\udc7f", "\udb80\udc80", "\udb80\udc81", "\udb80\udc82", "\udb80\udc79"
-            ],
-            "interval": 30,
-            "cursor": false
+            ]
         },
-        "custom/control-center": {
-            "format": "\udb81\udce8",
-            "tooltip": "Centro de Control (Super+N)",
-            "on-click": "$HOME/.local/bin/control-center"
+        "custom/power": {
+            "format": "\uf011",
+            "tooltip": false,
+            "on-click": "$HOME/.local/bin/power-menu"
         },
         "output": ["eDP-1"]
     },
     {
         "layer": "top",
         "position": "top",
-        "height": 30,
-        "margin-top": 6,
-        "margin-left": 14,
-        "margin-right": 14,
+        "height": 26,
+        "margin-top": 4,
+        "margin-left": 10,
+        "margin-right": 10,
         "margin-bottom": 0,
         "spacing": 6,
-        "modules-left": ["custom/power", "hyprland/workspaces"],
-        "modules-center": ["mpris", "clock"],
-        "modules-right": ["tray", "custom/afk", "custom/display", "network", "bluetooth", "pulseaudio", "custom/control-center"],
-        "custom/power": { "format": "\uf303", "tooltip": false, "on-click": "wlogout -b 5" },
-        "hyprland/workspaces": { "disable-scroll": true, "all-outputs": false, "warp-on-scroll": false, "format": "{name}", "cursor": true },
-        "custom/cava": {
-            "exec": "$HOME/.local/bin/waybar-cava",
-            "tooltip": false
-        },
-        "mpris": {
-            "format": "{player_icon} {artist} - {title}",
-            "format-paused": "",
-            "format-stopped": "",
-            "player-icons": { "default": "\udb80\udf86", "spotify": "\udb81\udcc7", "firefox": "\udb80\ude39", "chromium": "\udb80\udeaf" },
-            "max-length": 38,
-            "ellipsis": "...",
-            "on-click": "playerctl play-pause",
-            "on-click-right": "playerctl next",
-            "on-click-middle": "playerctl previous"
+        "modules-left": ["hyprland/workspaces"],
+        "modules-center": ["clock"],
+        "modules-right": ["network", "pulseaudio", "custom/power"],
+        "hyprland/workspaces": {
+            "disable-scroll": true,
+            "all-outputs": false,
+            "warp-on-scroll": false,
+            "format": "{name}",
+            "cursor": true
         },
         "clock": {
             "format": "{:%a %d %b  %I:%M %p}",
-            "tooltip-format": "<span size='10500' font-family='JetBrainsMono Nerd Font' line_height='1'><tt>{calendar}</tt></span>",
-            "on-click": "$HOME/.local/bin/control-center"
+            "tooltip-format": "<span size='10000' font-family='JetBrainsMono Nerd Font'><tt>{calendar}</tt></span>",
+            "on-click": "$HOME/.local/bin/quick-menu"
         },
-        "tray": { "icon-size": 14, "spacing": 8, "cursor": true },
-        "custom/afk": {
-            "exec": "if $HOME/.local/bin/afk-mode status 2>/dev/null | grep -qiE 'active|true|on|1'; then echo '{\"text\": \"\\udb80\\udea4\", \"class\": \"active\"}'; else echo '{\"text\": \"\", \"class\": \"inactive\"}'; fi",
-            "return-type": "json",
-            "interval": 5,
-            "on-click": "$HOME/.local/bin/afk-mode toggle"
+        "network": {
+            "interval": 15,
+            "format-wifi": "\udb82\udd28",
+            "format-ethernet": "\udb80\ude00",
+            "format-disconnected": "\udb82\udd2d",
+            "tooltip-format": "{essid} ({signalStrength}%)",
+            "on-click": "$HOME/.local/bin/wifi-menu"
         },
-        "custom/display": { "format": "\udb80\udf79", "tooltip": "Configuración de pantallas", "on-click": "$HOME/.local/bin/monitor-layout" },
-        "network": { "format-wifi": "\udb82\udd28", "format-ethernet": "\udb80\ude00", "format-disconnected": "\udb82\udd2d", "tooltip-format": "{essid} ({signalStrength}%)", "on-click": "$HOME/.local/bin/wifi-menu", "on-click-right": "nm-connection-editor" },
-        "bluetooth": { "format": "\udb80\udcaf", "format-disabled": "\udb80\udcb2", "format-connected": "\udb80\udcb1", "on-click": "blueman-manager & sleep 1 && pkill blueman-tray" },
-        "pulseaudio": { "format": "{icon} {volume}%", "format-muted": "\udb81\udd81 {volume}%", "format-icons": { "default": ["\udb81\udd7f", "\udb81\udd80", "\udb81\udd7e"] }, "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle" },
-        "custom/control-center": { "format": "\udb81\udce8", "tooltip": "Centro de Control (Super+N)", "on-click": "$HOME/.local/bin/control-center" },
+        "pulseaudio": {
+            "format": "{icon} {volume}%",
+            "format-muted": "\udb81\udd81 {volume}%",
+            "format-icons": { "default": ["\udb81\udd7f", "\udb81\udd80", "\udb81\udd7e"] },
+            "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+        },
+        "custom/power": {
+            "format": "\uf011",
+            "tooltip": false,
+            "on-click": "$HOME/.local/bin/power-menu"
+        },
         "output": ["!eDP-1", "*"]
     }
 ]

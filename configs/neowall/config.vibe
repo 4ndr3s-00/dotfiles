@@ -1,5 +1,0 @@
-# NeoWall — Cupertino Obsidian Monochrome Config
-default {
-    shader obsidian-silk.glsl
-    shader_speed 0.75
-}

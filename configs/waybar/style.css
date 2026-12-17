@@ -1,17 +1,17 @@
-/* Waybar — Cupertino Obsidian (Red Edition) */
+/* Waybar — Cupertino Obsidian: Minimal Edition */
 
 * {
     font-family: "Inter", "JetBrainsMono Nerd Font", sans-serif;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
     min-height: 0;
     border: none;
 }
 
 window#waybar {
-    background-color: rgba(10, 11, 15, 0.74);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 12px;
+    background-color: rgba(11, 12, 15, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 8px;
     color: #F5F5F7;
 }
 
@@ -19,50 +19,28 @@ window#waybar {
 .modules-center,
 .modules-right {
     background: transparent;
-    padding: 0 6px;
-}
-
-/* --- Left: Power & Workspaces --- */
-#custom-power {
-    color: #F5F5F7;
-    font-size: 13px;
-    padding: 0 8px 0 4px;
-    margin-right: 4px;
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-    transition: color 0.18s ease;
-}
-
-#custom-power:hover {
-    color: #FF3B30;
+    padding: 0 5px;
 }
 
 #workspaces button {
     color: #6E6E73;
     background: transparent;
-    padding: 1px 6px;
-    margin: 3px 2px;
-    border-radius: 999px;
+    padding: 0 6px;
+    margin: 3px 1px;
+    border-radius: 6px;
     min-width: 14px;
-    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #workspaces button:hover {
     color: #F5F5F7;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.06);
 }
 
 #workspaces button.active {
     color: #FFFFFF;
-    background: rgba(255, 255, 255, 0.14);
-    border: none;
-    border-radius: 8px;
-    min-width: 24px;
-    padding: 1px 10px;
-}
-
-#workspaces button.visible {
-    color: #F5F5F7;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 59, 48, 0.22);
+    border-bottom: 1px solid #FF3B30;
+    min-width: 20px;
 }
 
 #workspaces button.urgent {
@@ -70,109 +48,42 @@ window#waybar {
     background: #FF3B30;
 }
 
-/* --- Center: Media, Calendar & Clock --- */
-#custom-cava {
-    font-family: "JetBrainsMono Nerd Font", monospace;
-    color: rgba(245, 245, 247, 0.80);
-    font-size: 22px;
-    letter-spacing: 6px;
-    padding: 0;
-    margin: 0;
-}
-
-window#waybar.bottom {
-    background: transparent;
-    border: none;
-}
-
-#mpris {
-    color: #F5F5F7;
-    font-size: 11px;
-    padding: 0 8px 0 2px;
-    margin-right: 4px;
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-#mpris.paused,
-#mpris.stopped {
-    padding: 0;
-    margin: 0;
-    border: none;
-}
-
-#custom-calendar {
-    font-size: 13px;
-    color: #A1A1AA;
-    padding: 0 5px;
-    transition: color 0.18s ease;
-}
-
-#custom-calendar:hover {
-    color: #FF3B30;
-}
-
 #clock {
     font-family: "JetBrainsMono Nerd Font", "Inter", sans-serif;
     color: #F5F5F7;
     font-weight: 700;
     padding: 0 6px;
-    border-radius: 6px;
-    transition: background 0.18s ease;
+    border-radius: 5px;
 }
 
 #clock:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.06);
 }
 
-/* --- Right: System Modules --- */
-#tray,
-#custom-afk,
-#custom-display,
 #network,
-#bluetooth,
-#backlight,
 #pulseaudio,
 #battery,
-#custom-control-center {
-    padding: 1px 6px;
+#custom-power {
+    padding: 0 6px;
     margin: 2px 1px;
-    border-radius: 6px;
+    border-radius: 5px;
     color: #A1A1AA;
-    transition: all 0.18s ease;
 }
 
-#tray:hover,
-#custom-display:hover,
 #network:hover,
-#bluetooth:hover,
-#backlight:hover,
 #pulseaudio:hover,
-#battery:hover,
-#custom-control-center:hover {
-    background: rgba(255, 255, 255, 0.08);
+#battery:hover {
     color: #F5F5F7;
+    background: rgba(255, 255, 255, 0.06);
 }
 
-#custom-afk.active {
-    color: #FF3B30;
-    background: rgba(255, 59, 48, 0.14);
+#custom-power {
+    color: #A1A1AA;
+    padding: 0 6px 0 8px;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-#custom-afk.inactive {
-    padding: 0;
-    margin: 0;
-}
-
-#bluetooth.connected {
-    color: #FF3B30;
-}
-
-#custom-control-center {
-    color: #F5F5F7;
-    padding: 1px 7px;
-}
-
-#custom-control-center:hover {
+#custom-power:hover {
     color: #FF3B30;
 }
 
@@ -190,13 +101,12 @@ window#waybar.bottom {
 }
 
 tooltip {
-    background: rgba(14, 15, 20, 0.94);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 10px;
+    background: #0E0F14;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
     padding: 6px 10px;
 }
 
 tooltip label {
     color: #F5F5F7;
-    font-size: 11px;
 }

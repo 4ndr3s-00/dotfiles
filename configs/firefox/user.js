@@ -1,9 +1,9 @@
-// Firefox Cupertino Obsidian — RAM & VA-API Tuning (7.1 GiB RAM)
+// Firefox Cupertino Obsidian: Minimal Edition — Low-RAM & VA-API Tuning
 user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
 user_pref("browser.tabs.unloadOnLowMemory", true);
-user_pref("browser.tabs.min_inactive_duration_before_unload", 300000);
-user_pref("browser.sessionhistory.max_total_viewers", 2);
-user_pref("dom.ipc.processCount", 4);
+user_pref("browser.tabs.min_inactive_duration_before_unload", 180000);
+user_pref("browser.sessionhistory.max_total_viewers", 1);
+user_pref("dom.ipc.processCount", 2);
 user_pref("media.ffmpeg.vaapi.enabled", true);
 user_pref("gfx.webrender.all", true);
 user_pref("browser.compactmode.show", true);
